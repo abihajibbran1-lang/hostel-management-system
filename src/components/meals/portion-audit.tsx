@@ -7,8 +7,8 @@ type Meal = keyof typeof MEAL_LABELS;
 type Audit = { recordedBy: string; recordedAt: string; expectedPortions: number; observedPortions: number; description: string | null; passed: boolean; discrepancyId: string | null };
 type Log = { id: string; name: string; mealType: Meal; portionCount: number; loggedBy: string; loggedAt: string; audit: Audit | null };
 type PageData = { logs: Log[]; items?: { mealType: Meal; name: string }[] };
-const input = "block rounded border border-slate-400 bg-white p-2";
-const button = "rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-50";
+const input = "ui-input";
+const button = "ui-button ui-button--primary justify-self-start";
 
 function today() {
   const parts = new Intl.DateTimeFormat("en", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts();
@@ -79,45 +79,45 @@ export function PortionAuditPage({ kitchen }: { kitchen: boolean }) {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">{kitchen ? "Meal portion logs" : "Meal portion audits"}</h1>
-      <label className="block">Meal date<input className={input} type="date" value={date} disabled={busy} onChange={(event) => {
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">{kitchen ? "Meal portion logs" : "Meal portion audits"}</h1>
+      <label className="ui-field max-w-xs">Meal date<input className={input} type="date" value={date} disabled={busy} onChange={(event) => {
         setNotice(""); setDate(event.currentTarget.value);
       }} /></label>
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
-      {date && !data && !error && <p role="status">Loading portion logs…</p>}
+      {notice && <p className="ui-feedback ui-feedback--success" role="status">{notice}</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
+      {date && !data && !error && <p className="ui-feedback ui-feedback--info" role="status">Loading portion logs…</p>}
       {kitchen && data && (data.items?.length ? (
-        <form method="post" className="space-y-2 rounded border p-3" onSubmit={(event) => void save(event)}>
-          <h2 className="font-semibold">Log an allocation</h2>
-          <label className="block">Published meal<select className={input} name="mealType" required>
+        <form method="post" className="ui-panel grid max-w-2xl gap-4 p-5 sm:p-6" onSubmit={(event) => void save(event)}>
+          <h2 className="text-lg font-semibold text-[var(--color-brand)]">Log an allocation</h2>
+          <label className="ui-field min-w-0">Published meal<select className="ui-select" name="mealType" required>
             {data.items.map(({ mealType, name }) => <option key={mealType} value={mealType}>{MEAL_LABELS[mealType]} · {name}</option>)}
           </select></label>
-          <label className="block">Planned portions<input className={input} type="number" name="portionCount" min={1} max={2147483647} required /></label>
+          <label className="ui-field min-w-0">Planned portions<input className={input} type="number" name="portionCount" min={1} max={2147483647} required /></label>
           <button className={button} disabled={busy}>Log allocation</button>
         </form>
       ) : <p>No published meals for this date.</p>)}
       {data && (
-        <section className="space-y-2">
-          <h2 className="font-semibold">Recorded allocations</h2>
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold text-[var(--color-brand)]">Recorded allocations</h2>
           {!data.logs.length && <p>No portion logs for this date.</p>}
           {data.logs.map((log) => (
-            <article key={log.id} className="space-y-1 rounded border p-3">
-              <h3 className="font-semibold">{MEAL_LABELS[log.mealType]} · {log.name}</h3>
-              <p>Log {log.id}</p>
+            <article key={log.id} className="ui-panel min-w-0 space-y-3 break-words p-5 sm:p-6">
+              <h3 className="text-base font-semibold text-[var(--color-brand)]">{MEAL_LABELS[log.mealType]} · {log.name}</h3>
+              <p className="break-all text-xs text-[var(--color-muted)]">Log {log.id}</p>
               <p>{log.portionCount} planned portions</p>
-              <p>Logged by {log.loggedBy} · {localTime(log.loggedAt)}</p>
+              <p className="break-words text-xs text-[var(--color-muted)]">Logged by {log.loggedBy} · {localTime(log.loggedAt)}</p>
               {log.audit ? (
-                <div className="space-y-1">
-                  <p>{log.audit.passed ? "Passed" : "Failed"} · {log.audit.expectedPortions} expected · {log.audit.observedPortions} observed</p>
-                  <p>Audited by {log.audit.recordedBy} · {localTime(log.audit.recordedAt)}</p>
+                <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
+                  <p className={log.audit.passed ? "ui-feedback ui-feedback--success" : "ui-feedback ui-feedback--warning"}>{log.audit.passed ? "Passed" : "Failed"} · {log.audit.expectedPortions} expected · {log.audit.observedPortions} observed</p>
+                  <p className="break-words text-xs text-[var(--color-muted)]">Audited by {log.audit.recordedBy} · {localTime(log.audit.recordedAt)}</p>
                   {log.audit.description && <p>{log.audit.description}</p>}
                   {log.audit.discrepancyId && <p>Discrepancy {log.audit.discrepancyId}</p>}
                 </div>
               ) : kitchen ? <p>Awaiting Warden audit.</p> : (
-                <form method="post" className="space-y-2" onSubmit={(event) => void save(event, log.id)}>
-                  <label className="block">Observed portions<input className={input} type="number" name="observedPortions" min={0} max={2147483647} required /></label>
-                  <label className="block">Audit note (optional)<textarea className={input} name="description" maxLength={2000} /></label>
+                <form method="post" className="grid max-w-xl gap-4 border-t border-[var(--color-border)] pt-4" onSubmit={(event) => void save(event, log.id)}>
+                  <label className="ui-field min-w-0">Observed portions<input className={input} type="number" name="observedPortions" min={0} max={2147483647} required /></label>
+                  <label className="ui-field min-w-0">Audit note (optional)<textarea className="ui-textarea min-h-24" name="description" maxLength={2000} /></label>
                   <button className={button} disabled={busy}>Record final audit</button>
                 </form>
               )}

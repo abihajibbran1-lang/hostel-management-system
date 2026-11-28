@@ -18,8 +18,8 @@ type Detail = Item & { images: { id: string }[]; canClaim?: boolean };
 type Results = { items: Item[]; nextCursor: string | null };
 
 const api = "/api/lost-found/items";
-const field = "block rounded border border-slate-400 p-2";
-const button = "rounded border border-slate-400 bg-white px-3 py-2 disabled:opacity-50";
+const field = "ui-input";
+const button = "ui-button";
 
 function ReportForm({ today, onCreated }: { today: string; onCreated: (item: Detail) => void }) {
   const [saving, setSaving] = useState(false);
@@ -49,24 +49,24 @@ function ReportForm({ today, onCreated }: { today: string; onCreated: (item: Det
   }
 
   return (
-    <section className="space-y-3 rounded border border-slate-200 p-4">
-      <h2 className="text-lg font-semibold">Report an item</h2>
-      <p>Check your details before submitting. Leave contact information out of the report and photos.</p>
+    <section className="ui-panel min-w-0 space-y-5 p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-[var(--color-brand)]">Report an item</h2>
+      <p className="text-sm text-[var(--color-muted)]">Check your details before submitting. Leave contact information out of the report and photos.</p>
       <form className="space-y-3" onSubmit={(event) => void submit(event)}>
-        <div className="flex flex-wrap gap-3">
-          <label>Report type<select className={field} name="itemType"><option value="LOST">Lost</option><option value="FOUND">Found</option></select></label>
-          <label>Item name<input className={field} name="title" required maxLength={120} /></label>
-          <label>Location<input className={field} name="location" required maxLength={120} /></label>
-          <label>Event date<input className={field} name="eventDate" type="date" required max={today} /></label>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <label className="ui-field min-w-0">Report type<select className="ui-select" name="itemType"><option value="LOST">Lost</option><option value="FOUND">Found</option></select></label>
+          <label className="ui-field min-w-0">Item name<input className={field} name="title" required maxLength={120} /></label>
+          <label className="ui-field min-w-0">Location<input className={field} name="location" required maxLength={120} /></label>
+          <label className="ui-field min-w-0">Event date<input className={field} name="eventDate" type="date" required max={today} /></label>
         </div>
-        <label className="block">Description<textarea className={`${field} w-full`} name="description" required rows={3} maxLength={2000} /></label>
-        <label className="block">Photos (optional)
+        <label className="ui-field min-w-0">Description<textarea className={`${field} w-full`} name="description" required rows={3} maxLength={2000} /></label>
+        <label className="ui-field min-w-0">Photos (optional)
           <input className={`${field} w-full`} type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-limits" />
         </label>
-        <p id="photo-limits" className="text-sm text-slate-600">Up to three JPEG, PNG, or WebP files, 5 MB each.</p>
-        <button className={button} disabled={saving}>{saving ? "Submitting…" : "Submit report"}</button>
-        {message && <p role="status">{message}</p>}
-        {error && <p role="alert">{error}</p>}
+        <p id="photo-limits" className="text-sm text-[var(--color-muted)]">Up to three JPEG, PNG, or WebP files, 5 MB each.</p>
+        <button className="ui-button ui-button--primary" disabled={saving}>{saving ? "Submitting…" : "Submit report"}</button>
+        {message && <p className="ui-feedback ui-feedback--success" role="status">{message}</p>}
+        {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
       </form>
     </section>
   );
@@ -96,9 +96,9 @@ function ReportPhoto({ itemId, id, index }: { itemId: string; id: string; index:
       </button>
       {url && (
         // eslint-disable-next-line @next/next/no-img-element -- Private signed URLs must load directly in the student's browser.
-        <img className="mt-2 max-h-64 rounded" src={url} alt={`Report photo ${index}`} referrerPolicy="no-referrer" />
+        <img className="mt-3 aspect-[4/3] max-h-64 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-canvas)] object-contain" src={url} alt={`Report photo ${index}`} referrerPolicy="no-referrer" />
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
     </div>
   );
 }
@@ -106,8 +106,8 @@ function ReportPhoto({ itemId, id, index }: { itemId: string; id: string; index:
 function ReportSummary({ item }: { item: Item }) {
   return (
     <>
-      <p className="capitalize">{item.itemType.toLowerCase()} · {item.status.toLowerCase()}</p>
-      <p>{item.location} · <time dateTime={item.eventDate.slice(0, 10)}>{item.eventDate.slice(0, 10)}</time></p>
+      <p className="ui-status capitalize">{item.itemType.toLowerCase()} · {item.status.toLowerCase()}</p>
+      <p className="text-sm text-[var(--color-muted)]">{item.location} · <time dateTime={item.eventDate.slice(0, 10)}>{item.eventDate.slice(0, 10)}</time></p>
       <p className="whitespace-pre-wrap break-words">{item.description}</p>
     </>
   );
@@ -166,23 +166,23 @@ export function LostFound({ today }: { today: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Lost &amp; Found</h1>
+    <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">Lost &amp; Found</h1>
       <ReportForm today={today} onCreated={(item) => {
         showDetails(item.id);
         setCursor(null);
         setReload((value) => value + 1);
       }} />
       {selected && (
-        <section aria-label="Report details" className="space-y-2 rounded border border-slate-200 p-4">
+        <section aria-label="Report details" className="ui-panel min-w-0 space-y-4 break-words p-5 sm:p-6">
           <button type="button" className={button} onClick={() => setSelected(null)}>Close details</button>
-          {!detail && !detailError && <p role="status">Loading report…</p>}
-          {detailError && <p role="alert">{detailError}</p>}
+          {!detail && !detailError && <p className="ui-feedback ui-feedback--info" role="status">Loading report…</p>}
+          {detailError && <p className="ui-feedback ui-feedback--error" role="alert">{detailError}</p>}
           {detail && (
             <>
-              <h2 className="text-lg font-semibold">{detail.title}</h2>
+              <h2 className="text-lg font-semibold text-[var(--color-brand)]">{detail.title}</h2>
               <ReportSummary item={detail} />
-              {claimNotice && <p role="status">{claimNotice}</p>}
+              {claimNotice && <p className="ui-feedback ui-feedback--success" role="status">{claimNotice}</p>}
               {detail.canClaim && !claimNotice && <ClaimForm key={detail.id} itemId={detail.id} onSubmitted={() => {
                 setClaimNotice("Claim submitted.");
                 setClaimRevision((current) => current + 1);
@@ -193,28 +193,28 @@ export function LostFound({ today }: { today: string }) {
         </section>
       )}
       <ClaimList revision={claimRevision} />
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Search reports</h2>
-        <form className="flex flex-wrap items-end gap-3" onSubmit={runSearch}>
-          <label>Search text<input className={field} name="search" maxLength={120} /></label>
-          <label>Filter by type<select className={field} name="itemType"><option value="">All types</option><option value="LOST">Lost</option><option value="FOUND">Found</option></select></label>
-          <label>Filter by location<input className={field} name="location" maxLength={120} /></label>
-          <label>Filter by date<input className={field} name="eventDate" type="date" max={today} /></label>
+      <section className="space-y-5">
+        <h2 className="text-lg font-semibold text-[var(--color-brand)]">Search reports</h2>
+        <form className="ui-panel grid items-end gap-4 p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]" onSubmit={runSearch}>
+          <label className="ui-field min-w-0">Search text<input className={field} name="search" maxLength={120} /></label>
+          <label className="ui-field min-w-0">Filter by type<select className="ui-select" name="itemType"><option value="">All types</option><option value="LOST">Lost</option><option value="FOUND">Found</option></select></label>
+          <label className="ui-field min-w-0">Filter by location<input className={field} name="location" maxLength={120} /></label>
+          <label className="ui-field min-w-0">Filter by date<input className={field} name="eventDate" type="date" max={today} /></label>
           <button className={button}>Search</button>
         </form>
-        {searchError && <p role="alert">{searchError}</p>}
-        {!results && !searchError && <p role="status">Loading reports…</p>}
+        {searchError && <p className="ui-feedback ui-feedback--error" role="alert">{searchError}</p>}
+        {!results && !searchError && <p className="ui-feedback ui-feedback--info" role="status">Loading reports…</p>}
         {results?.items.length === 0 && <p>No matching reports.</p>}
         <ul className="space-y-2">
           {results?.items.map((item) => (
-            <li key={item.id} className="space-y-2 rounded border border-slate-200 p-4">
-              <h3 className="font-semibold">{item.title}</h3>
+            <li key={item.id} className="ui-panel min-w-0 space-y-4 break-words p-5 sm:p-6">
+              <h3 className="text-base font-semibold text-[var(--color-brand)]">{item.title}</h3>
               <ReportSummary item={item} />
               <button type="button" className={button} onClick={() => showDetails(item.id)}>View details</button>
             </li>
           ))}
         </ul>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-3">
           {cursor && <button type="button" className={button} onClick={() => setCursor(null)}>First page</button>}
           {results?.nextCursor && <button type="button" className={button} onClick={() => setCursor(results.nextCursor)}>Next page</button>}
         </div>

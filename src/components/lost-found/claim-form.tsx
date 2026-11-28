@@ -23,15 +23,15 @@ export function ClaimForm({ itemId, onSubmitted }: { itemId: string; onSubmitted
   }
 
   return (
-    <form className="space-y-2 border-t border-slate-200 pt-3" onSubmit={(event) => void submit(event)}>
-      <label className="block">Ownership evidence
-        <textarea name="description" required maxLength={2000} rows={3} className="block w-full rounded border border-slate-400 p-2" />
+    <form className="grid gap-4 border-t border-[var(--color-border)] pt-5" onSubmit={(event) => void submit(event)}>
+      <label className="ui-field min-w-0">Ownership evidence
+        <textarea name="description" required maxLength={2000} rows={3} className="ui-textarea" />
       </label>
-      <p className="text-sm text-slate-600">Describe details that would help the Warden verify ownership. Leave out contact information.</p>
-      <button className="rounded border border-slate-400 bg-white px-3 py-2 disabled:opacity-50" disabled={saving}>
+      <p className="text-sm text-[var(--color-muted)]">Describe details that would help the Warden verify ownership. Leave out contact information.</p>
+      <button className="ui-button ui-button--primary justify-self-start" disabled={saving}>
         {saving ? "Submitting…" : "Submit claim"}
       </button>
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
     </form>
   );
 }

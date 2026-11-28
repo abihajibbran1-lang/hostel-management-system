@@ -11,7 +11,8 @@ export default async function LostFoundWardenPage() {
   if (identity.role !== "WARDEN" || !isLostFoundWarden(identity.userId)) notFound();
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">Lost &amp; Found verification</h1>
       <ClaimList warden />
     </main>
   );

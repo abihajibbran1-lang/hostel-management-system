@@ -8,8 +8,8 @@ type Window = { mealType: Meal; opensAt: string; closesAt: string };
 type Ticket = { id: string; mealType: Meal; studentId?: string; status: string; items: { name: string; portionCount: number }[] };
 type Notice = { id: string; mealType: Meal; studentId?: string; explanation: string; reservationId: string | null };
 type Arrangements = { tickets: Ticket[]; notices: Notice[]; windows: Window[] };
-const input = "block rounded border border-slate-400 bg-white p-2";
-const button = "rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-50";
+const input = "ui-input";
+const button = "ui-button ui-button--primary justify-self-start";
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { cache: "no-store", ...options });
@@ -103,31 +103,31 @@ export function MealArrangements({ role }: { role: keyof typeof pathByRole }) {
   const slot = items.find((item) => item.mealType === mealType);
   const ticket = data?.tickets.find((item) => item.mealType === mealType);
   return (
-    <main className="mx-auto max-w-4xl space-y-5 p-6">
-      <h1 className="text-2xl font-semibold">{role === "student" ? "My meal arrangements" : "Meal arrangements"}</h1>
-      <label className="block">Meal date<input className={input} type="date" value={date} disabled={busy} onChange={(event) => {
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">{role === "student" ? "My meal arrangements" : "Meal arrangements"}</h1>
+      <label className="ui-field max-w-xs">Meal date<input className={input} type="date" value={date} disabled={busy} onChange={(event) => {
         setFeedback(""); setDate(event.currentTarget.value);
       }} /></label>
-      {feedback && <p role="status">{feedback}</p>}
-      {error && <p role="alert">{error}</p>}
-      {date && !data && !error && <p role="status">Loading meal arrangements…</p>}
+      {feedback && <p className="ui-feedback ui-feedback--success" role="status">{feedback}</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
+      {date && !data && !error && <p className="ui-feedback ui-feedback--info" role="status">Loading meal arrangements…</p>}
       {data && role !== "kitchen" && (
-        <label className="block">Meal<select className={input} value={mealType} disabled={busy} onChange={(event) => setMealType(event.currentTarget.value as Meal)}>
+        <label className="ui-field max-w-xs">Meal<select className="ui-select" value={mealType} disabled={busy} onChange={(event) => setMealType(event.currentTarget.value as Meal)}>
           {MEAL_TYPES.map((meal) => <option key={meal} value={meal}>{MEAL_LABELS[meal]}</option>)}
         </select></label>
       )}
       {role === "student" && data && (
-        <div className="space-y-4">
+        <div className="ui-panel space-y-5 p-5 sm:p-6">
           {slot ? <p>{MEAL_LABELS[mealType]}: {slot.name}</p> : <p>No published menu entry for this meal.</p>}
           <p>Reservations close at 9 p.m. Karachi time the previous day and require Warden approval.</p>
           {slot && !ticket && <form method="post" onSubmit={(event) => void action(event, "reservation")}>
             <button className={button} disabled={busy}>Reserve this meal</button>
           </form>}
-          {slot && <form method="post" className="space-y-2 rounded border p-3" onSubmit={(event) => void action(event, "notice")}>
-            <h2 className="font-semibold">Advance collection notice</h2>
+          {slot && <form method="post" className="grid gap-4 border-t border-[var(--color-border)] pt-5" onSubmit={(event) => void action(event, "notice")}>
+            <h2 className="text-lg font-semibold text-[var(--color-brand)]">Advance collection notice</h2>
             <p>Send at least one hour before the collection window opens.</p>
-            <label className="block">Explanation<textarea className={input} name="explanation" required maxLength={500} /></label>
-            {ticket && <label className="block">Reservation<select className={input} name="reservationId">
+            <label className="ui-field min-w-0">Explanation<textarea className="ui-textarea min-h-24" name="explanation" required maxLength={500} /></label>
+            {ticket && <label className="ui-field min-w-0">Reservation<select className="ui-select" name="reservationId">
               <option value="">No reservation reference</option><option value={ticket.id}>Link the reservation for this meal</option>
             </select></label>}
             <button className={button} disabled={busy}>Send collection notice</button>
@@ -135,33 +135,33 @@ export function MealArrangements({ role }: { role: keyof typeof pathByRole }) {
         </div>
       )}
       {role === "warden" && data && (
-        <form method="post" className="space-y-2 rounded border p-3" onSubmit={(event) => void action(event, "approval")}>
-          <h2 className="font-semibold">Approve a meal commitment</h2>
-          <label className="block">Student account UUID<input className={input} name="studentId" required /></label>
-          <label className="block"><input type="checkbox" name="verified" required /> I verified the university commitment.</label>
+        <form method="post" className="ui-panel min-w-0 space-y-4 p-5" onSubmit={(event) => void action(event, "approval")}>
+          <h2 className="text-lg font-semibold text-[var(--color-brand)]">Approve a meal commitment</h2>
+          <label className="ui-field min-w-0">Student account UUID<input className={input} name="studentId" required /></label>
+          <label className="flex items-start gap-3"><input className="mt-1 h-4 w-4 shrink-0" type="checkbox" name="verified" required /> I verified the university commitment.</label>
           <button className={button} disabled={busy}>Record approval for selected meal</button>
         </form>
       )}
       {data && (
         <>
-          <p>Collection in Karachi: {data.windows.map(({ mealType, opensAt, closesAt }) => `${MEAL_LABELS[mealType]} ${opensAt}–${closesAt}`).join(" · ")}</p>
-          <section>
-            <h2 className="font-semibold">{role === "warden" ? "Reservation audit copies" : "Reservation tickets"}</h2>
+          <p className="ui-feedback ui-feedback--info">Collection in Karachi: {data.windows.map(({ mealType, opensAt, closesAt }) => `${MEAL_LABELS[mealType]} ${opensAt}–${closesAt}`).join(" · ")}</p>
+          <section className="min-w-0 space-y-4">
+            <h2 className="text-lg font-semibold text-[var(--color-brand)]">{role === "warden" ? "Reservation audit copies" : "Reservation tickets"}</h2>
             {!data.tickets.length && <p>No tickets for this date.</p>}
-            <ul className="space-y-2">{data.tickets.map((item) => <li key={item.id} className="rounded border p-3">
+            <ul className="space-y-2">{data.tickets.map((item) => <li key={item.id} className="ui-panel min-w-0 space-y-3 break-words p-5">
               <p>{MEAL_LABELS[item.mealType]} · {item.status}</p>
-              <p>Ticket {item.id}</p>
-              {item.studentId && <p>Student {item.studentId}</p>}
+              <p className="break-all text-xs text-[var(--color-muted)]">Ticket {item.id}</p>
+              {item.studentId && <p className="break-all text-xs text-[var(--color-muted)]">Student {item.studentId}</p>}
               {item.items.map(({ name, portionCount }, index) => <p key={index}>{name} · {portionCount} portion(s)</p>)}
             </li>)}</ul>
           </section>
-          <section>
-            <h2 className="font-semibold">Collection notices</h2>
+          <section className="min-w-0 space-y-4">
+            <h2 className="text-lg font-semibold text-[var(--color-brand)]">Collection notices</h2>
             {!data.notices.length && <p>No notices for this date.</p>}
-            <ul className="space-y-2">{data.notices.map((notice) => <li key={notice.id} className="rounded border p-3">
+            <ul className="space-y-2">{data.notices.map((notice) => <li key={notice.id} className="ui-panel min-w-0 space-y-3 break-words p-5">
               <p>{MEAL_LABELS[notice.mealType]} · {notice.explanation}</p>
-              {notice.studentId && <p>Student {notice.studentId}</p>}
-              {notice.reservationId && <p>Ticket {notice.reservationId}</p>}
+              {notice.studentId && <p className="break-all text-xs text-[var(--color-muted)]">Student {notice.studentId}</p>}
+              {notice.reservationId && <p className="break-all text-xs text-[var(--color-muted)]">Ticket {notice.reservationId}</p>}
             </li>)}</ul>
           </section>
         </>
@@ -204,17 +204,17 @@ export function MealCollectionSettings() {
     }
   }
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Meal collection hours</h1>
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">Meal collection hours</h1>
       <p>Times are in Asia/Karachi. Changes apply to new notices, including for dates already on the menu.</p>
-      {error && <p role="alert">{error}</p>}
-      {feedback && <p role="status">{feedback}</p>}
-      {!windows.length && !error && <p role="status">Loading collection hours…</p>}
-      {windows.map((window) => <form method="post" key={window.mealType} className="flex flex-wrap items-end gap-3 rounded border p-3"
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
+      {feedback && <p className="ui-feedback ui-feedback--success" role="status">{feedback}</p>}
+      {!windows.length && !error && <p className="ui-feedback ui-feedback--info" role="status">Loading collection hours…</p>}
+      {windows.map((window) => <form method="post" key={window.mealType} className="ui-panel grid items-end gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
         onSubmit={(event) => void save(event, window.mealType)}>
-        <h2 className="w-full font-semibold">{MEAL_LABELS[window.mealType]}</h2>
-        <label>Opens<input className={input} type="time" name="opensAt" defaultValue={window.opensAt} required disabled={busy} /></label>
-        <label>Closes<input className={input} type="time" name="closesAt" defaultValue={window.closesAt} required disabled={busy} /></label>
+        <h2 className="text-lg font-semibold text-[var(--color-brand)] sm:col-span-3">{MEAL_LABELS[window.mealType]}</h2>
+        <label className="ui-field min-w-0">Opens<input className={input} type="time" name="opensAt" defaultValue={window.opensAt} required disabled={busy} /></label>
+        <label className="ui-field min-w-0">Closes<input className={input} type="time" name="closesAt" defaultValue={window.closesAt} required disabled={busy} /></label>
         <button className={button} disabled={busy}>Save {MEAL_LABELS[window.mealType].toLowerCase()} hours</button>
       </form>)}
     </main>
