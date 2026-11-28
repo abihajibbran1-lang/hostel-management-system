@@ -212,7 +212,7 @@ These assignments are temporary and must be confirmed by the five-person team. M
 | Abiha | S09 | Weekly meal menu publishing |
 | Abiha | S10 | Meal reservations and collection arrangements |
 | Abiha | S11 | Meal portion logging and audit |
-| Member 4 | S13 | Lost & Found reporting |
+| Ishmal | S13 | Lost & Found reporting |
 | Ishmal | S12 | Laundry reservations and concurrency |
 | Member 5 | S14 | Lost & Found verification |
 
@@ -233,6 +233,7 @@ Do not convert these into assumptions without a recorded team decision. A questi
 | OQ-07 | Architecture mentions `Closed` in one context while PRD lifecycle lists `Pending`, `In Progress`, `Resolved`, and `Escalated`. | Use the PRD lifecycle for planning; do not add `Closed` without reconciliation. | Complaint state implementation if `Closed` is required |
 | OQ-08 | Complaint schema mentions a `title`, while PRD mandatory submission fields do not list one. | Do not make title a mandatory user input unless agreed. | Complaint form/schema detail in S06 |
 | OQ-09 | Exact API paths/contracts, schema/migration details, seed data, JWT key provisioning/rotation, CI/CD, retention, monitoring, and production hosting are not fully specified. | Resolve implementation choices when needed; document decisions and avoid presenting them as already approved. | Only affected technical tasks |
+| OQ-12 | Lost & Found event dates, search and corrections | Resolved. Karachi dates through today, item-name and description search, type/date/location filters, and Open/Claimed/Returned visibility. Corrections and deletion deferred. | S13 text reporting and search |
 
 ### 8.1 18-hour Warden inactivity decision record
 

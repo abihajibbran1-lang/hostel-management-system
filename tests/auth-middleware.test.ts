@@ -3,6 +3,8 @@ import test from "node:test";
 import { UserRole } from "@prisma/client";
 import { SignJWT } from "jose";
 import { NextRequest } from "next/server.js";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server.js";
+import { GET as lostFoundCollection } from "../src/app/api/lost-found/items/route.ts";
 
 import {
   APPROVED_USER_ROLES,
@@ -140,5 +142,16 @@ test("keeps public login/logout and framework assets outside protected middlewar
   assert.equal(logoutWithoutCookieResponse.status, 200);
   assert.equal(logoutWithInvalidCookieResponse.status, 200);
   assert.equal(logoutWithExpiredCookieResponse.status, 200);
-  assert.deepEqual(config.matcher, ["/api/:path*"]);
+  const matches = (url: string) => unstable_doesMiddlewareMatch({ config, url });
+  assert.equal(matches("/_next/static/app.js"), false);
+  assert.equal(matches("/api/complaints"), true);
+  assert.equal(matches("/api/lost-found/items"), false);
+  assert.equal(matches("/api/lost-found/items/"), false);
+  assert.equal(matches("/api/lost-found/items/example"), true);
+  assert.equal(matches("/api/lost-found/items/example/images/example"), true);
+
+  const forged = new NextRequest("https://hostel.example.test/api/lost-found/items", {
+    headers: { "x-auth-user-id": userId, "x-auth-role": "STUDENT" },
+  });
+  assert.equal((await lostFoundCollection(forged)).status, 401);
 });

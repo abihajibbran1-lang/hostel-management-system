@@ -1,6 +1,6 @@
 # S13 — Lost & Found Reporting and Searching
 
-**Status:** Specified; implementation not verified | **Owner:** Member 5 (provisional) | **Reviewer:** Member 4 (proposed) | **Priority:** P1 | **Estimate:** team to confirm
+**Status:** Testing | **Owner:** Ishmal | **Reviewer:** abihajibbran1-lang | **Priority:** P1 | **Estimate:** team to confirm
 
 ## Goal and traceability
 FR-14 (reporting/search), BR-11, NFR-01; approved Lost & Found storage architecture.
@@ -25,15 +25,16 @@ Students report lost/found items and search listings with optional photos. Claim
 All route/service names are proposals; reconcile with existing repository contracts before coding. Do not create parallel models or regenerate the migration baseline.
 
 ## Implementation checklist
-- [ ] Review PRD, architecture, ADRs, AGENTS.md and dependencies; record decisions for blocked criteria.
-- [ ] Review existing Prisma schema and migrations; propose additive changes in PR if needed.
-- [ ] Student selects Lost or Found and enters item name, description, location and event date; optional photos.
-- [ ] Validate fields and file count, size and actual image format server-side; derive reporter identity from session.
-- [ ] Store photos in private Supabase bucket using server-controlled paths; persist only stable paths and metadata in PostgreSQL.
-- [ ] Create Open report; list/search authorized reports by item text with proposed type/date/location filters.
-- [ ] Generate signed image URLs on demand after authorization (15-minute expiry); omit reporter contact data and avoid exposing internal storage paths. Handle failed upload/DB write with cleanup or recorded retry.
-- [ ] Implement role-specific UI, loading/empty/error states and server-side authorization.
-- [ ] Run unit, integration and end-to-end checks; document results.
+- [x] Review PRD, architecture, ADRs, AGENTS.md and dependencies; record decisions for blocked criteria.
+- [x] Review existing Prisma schema and migrations; propose additive changes in PR if needed.
+- [x] Student selects Lost or Found and enters item name, description, location and event date; optional photos.
+- [x] Validate fields and file count, size and actual image format server-side; derive reporter identity from session.
+- [x] Implement the private Supabase Storage adapter and persist only stable paths and metadata in PostgreSQL.
+- [ ] Verify the workflow with a live private bucket.
+- [x] Create Open report; list/search authorized reports by item text with proposed type/date/location filters.
+- [x] Generate signed image URLs on demand after authorization (15-minute expiry); omit reporter contact data and avoid exposing internal storage paths. Handle failed upload/DB write with cleanup or recorded retry.
+- [x] Implement role-specific UI, loading/empty/error states and server-side authorization.
+- [x] Run unit, local PostgreSQL integration and Chrome checks; document results.
 
 ## Acceptance criteria
 - **AC13-01:** Student can submit valid Lost and Found reports without photos; missing required fields are rejected.
@@ -43,12 +44,22 @@ All route/service names are proposals; reconcile with existing repository contra
 - **AC13-05:** Failed upload or database write does not expose incomplete reports or leave unmanaged objects; cleanup is verified.
 - **AC13-06:** Unauthenticated access is denied; S14 can consume stable item IDs and status without bypassing privacy.
 
-## Open decisions / blockers
-1. Confirm date validation, search filters and visibility of Returned/Closed items.
-2. Confirm whether/how reporter may correct reports; no unapproved delete workflow.
-3. Supabase Storage is not configured yet: local adapter tests are allowed but real private bucket, signed URL and cleanup tests remain pending.
+## Approved decisions
 
-Do not silently select business rules. Continue independent work; mark affected criteria blocked until team approval.
+The user approved the HTL plan on 28 November 2026. Accept calendar dates through today in Asia/Karachi. Search item names and descriptions case-insensitively. Offer type, exact event date and case-insensitive location filters. List newest reports first using pagination. Signed-in Students can view Open, Claimed and Returned items. Closed reports stay out of Student search and detail. Reporter editing and deletion are deferred. The form asks Students to leave private contact information out of text and photos.
+
+S13 uses an authorized GET image endpoint at `/api/lost-found/items/:id/images/:imageId` and saves UUID-based object paths. A temporary PostgreSQL upload batch tracks paths before uploading. Successful report and image creation clear the batch in the same transaction. Failed uploads and writes trigger cleanup. A failed cleanup or an upload with no provider response leaves its batch for a later operator retry. The image decoder verifies content and strips embedded metadata. The collection route invokes the centralized JWT and active-account verifier before it reads multipart bodies. This avoids the Next.js middleware body-clone failure on large valid uploads. Report detail and image endpoints continue through the existing middleware.
+
+## Remaining verification
+
+Live Supabase Storage is pending. Local fixtures can verify adapter calls and workflow behavior. Live access, URL expiry and cleanup still require a configured private bucket.
+
+## Manual verification
+
+1. Apply the committed migrations to disposable local PostgreSQL, provision two active Students, and start the app with `npm.cmd run dev`.
+2. In the first Student session, open **Lost & Found** and submit Lost and Found reports without photos. In another Student session, find them by name or description, apply type/date/location filters, and open details. Compare the returned fields with `docs/test.md`.
+3. For live-photo acceptance, configure the server-only example environment settings for a private bucket that allows JPEG, PNG and WebP up to 5 MB each. Add up to three synthetic photos and view them from report details. Check that anonymous object access fails and a signed link fails after its 15-minute lifetime.
+4. If a Storage outage prevented cleanup, restore service and run `node --env-file=.env scripts/retry-lost-found-cleanup.mjs` after 10 minutes against the same application database and bucket. Repeat as needed when the command reports failures.
 
 ## Test plan
 Unit: required fields, file signatures/limits and response projection. PostgreSQL: search and ownership. Storage adapter tests: upload failure and cleanup. Real Supabase Storage integration: private access and URL expiry. E2E: report and search.

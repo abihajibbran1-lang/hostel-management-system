@@ -34,6 +34,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <>
               <Link href="/schedule">My Schedule</Link>
               <Link href="/laundry">Laundry</Link>
+              <Link href="/lost-found">Lost &amp; Found</Link>
               <Link href="/complaints">My Complaints</Link>
               <Link href="/meals/arrangements">My meal arrangements</Link>
             </>

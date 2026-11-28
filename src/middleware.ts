@@ -2,26 +2,12 @@ import { NextResponse, type NextRequest } from "next/server.js";
 
 import { AUTH_COOKIE_NAME } from "./business/modules/auth/auth-cookie.ts";
 import type { AuthenticatedIdentity } from "./business/modules/auth/jwt-service.ts";
-import { JwtService } from "./business/modules/auth/jwt-service.ts";
-import { AuthUserRepository } from "./data/repositories/auth/auth-user-repository.ts";
+import { verifyActiveIdentity, type AuthenticationDependencies } from "./business/modules/auth/active-authentication.ts";
 import { apiAuthenticationFailed, apiInternalError } from "./shared/api/response.ts";
 
 const PUBLIC_API_PATHS = new Set(["/api/auth/login", "/api/auth/logout"]);
 const AUTHENTICATED_USER_ID_HEADER = "x-auth-user-id";
 const AUTHENTICATED_ROLE_HEADER = "x-auth-role";
-
-type JwtVerifier = {
-  verify(token: string): Promise<AuthenticatedIdentity | null>;
-};
-
-type ActiveUserLookup = {
-  isActive(id: string): Promise<boolean>;
-};
-
-type AuthMiddlewareDependencies = {
-  jwtService: JwtVerifier;
-  userRepository: ActiveUserLookup;
-};
 
 function getAuthenticatedRequestHeaders(request: NextRequest, identity: AuthenticatedIdentity) {
   const headers = new Headers(request.headers);
@@ -32,7 +18,7 @@ function getAuthenticatedRequestHeaders(request: NextRequest, identity: Authenti
   return headers;
 }
 
-export function createAuthMiddleware(dependencies?: AuthMiddlewareDependencies) {
+export function createAuthMiddleware(dependencies?: AuthenticationDependencies) {
   return async function authenticate(request: NextRequest) {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
 
@@ -41,11 +27,8 @@ export function createAuthMiddleware(dependencies?: AuthMiddlewareDependencies) 
     }
 
     try {
-      const jwtService = dependencies?.jwtService ?? new JwtService();
-      const userRepository = dependencies?.userRepository ?? new AuthUserRepository();
-      const identity = await jwtService.verify(token);
-
-      if (!identity || !(await userRepository.isActive(identity.userId))) {
+      const identity = await verifyActiveIdentity(token, dependencies);
+      if (!identity) {
         return apiAuthenticationFailed();
       }
 
@@ -69,6 +52,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  // The Lost & Found collection uses the same identity verifier on the original upload stream.
+  matcher: ["/api/((?!lost-found/items/?$).*)"],
   runtime: "nodejs",
 };
