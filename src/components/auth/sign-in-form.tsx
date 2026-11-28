@@ -33,20 +33,21 @@ export function SignInForm() {
   }
 
   return (
-    <form method="post" className="mt-6 space-y-4" onSubmit={signIn}>
-      <label className="block text-sm font-medium">
+    <form method="post" className="sign-in-form" onSubmit={signIn}>
+      <label className="ui-field">
         Email
         <input name="email" type="email" autoComplete="username" required
-          className="mt-1 block w-full rounded-md border border-slate-300 p-2" />
+          className="ui-input" />
       </label>
-      <label className="block text-sm font-medium">
+      <label className="ui-field">
         Password
         <input name="password" type="password" autoComplete="current-password" required
-          className="mt-1 block w-full rounded-md border border-slate-300 p-2" />
+          className="ui-input" />
       </label>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button disabled={busy} className="rounded-md bg-slate-900 px-4 py-2 text-white disabled:opacity-60">
+      {error && <p role="alert" className="ui-feedback ui-feedback--error">{error}</p>}
+      <button disabled={busy} className="ui-button ui-button--primary sign-in-submit">
         {busy ? "Signing in…" : "Sign in"}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </button>
     </form>
   );
