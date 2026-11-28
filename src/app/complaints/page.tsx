@@ -2,7 +2,7 @@ import { ComplaintSubmission } from "../../components/complaints/complaint-submi
 
 export default function ComplaintsPage() {
   return (
-    <main className="min-h-screen">
+    <main>
       <ComplaintSubmission />
     </main>
   );

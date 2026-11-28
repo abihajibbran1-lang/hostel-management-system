@@ -156,25 +156,27 @@ export function ComplaintSubmission() {
   }
 
   return (
-    <section aria-labelledby="submit-complaint-heading">
-      <h1 id="submit-complaint-heading">{followUp ? "Submit a linked complaint" : "Submit a Complaint"}</h1>
-      <form method="post" onSubmit={submitComplaint}>
+    <section aria-labelledby="submit-complaint-heading" className="mx-auto max-w-6xl px-4 py-6 sm:p-8">
+      <h1 id="submit-complaint-heading" className="mb-6 text-[var(--color-brand)]">{followUp ? "Submit a linked complaint" : "Submit a Complaint"}</h1>
+      <div className="grid items-start gap-8 xl:grid-cols-[360px_minmax(0,1fr)]">
+      <form method="post" className="ui-panel grid min-w-0 gap-5 p-5" onSubmit={submitComplaint}>
         {followUp && (
-          <p>Original complaint: {followUp.id}{" "}
-            <button type="button" disabled={saving} onClick={() => {
+          <p className="break-all text-sm text-[var(--color-muted)]">Original complaint: {followUp.id}{" "}
+            <button type="button" className="ui-button ui-button--text mt-2" disabled={saving} onClick={() => {
               setFollowUp(null); setForm(emptyForm); setReason(""); setFormError(null);
             }}>Cancel follow-up</button>
           </p>
         )}
         {followUp?.kind === "disagreement" && (
-          <label>Why do you disagree with the outcome?
-            <textarea value={reason} onChange={(event) => setReason(event.target.value)} required />
+          <label className="ui-field">Why do you disagree with the outcome?
+            <textarea className="ui-textarea min-h-24" value={reason} onChange={(event) => setReason(event.target.value)} required />
           </label>
         )}
-        <div>
+        <div className="ui-field">
           <label htmlFor="complaint-category">Category</label>
           <select
             id="complaint-category"
+            className="ui-select"
             value={form.category}
             onChange={(event) => setForm({ ...form, category: event.target.value })}
             required
@@ -187,10 +189,11 @@ export function ComplaintSubmission() {
             ))}
           </select>
         </div>
-        <div>
+        <div className="ui-field">
           <label htmlFor="complaint-room">Room number</label>
           <input
             id="complaint-room"
+            className="ui-input"
             type="text"
             maxLength={30}
             value={form.roomNumber}
@@ -198,17 +201,18 @@ export function ComplaintSubmission() {
             required
           />
         </div>
-        <div>
+        <div className="ui-field">
           <label htmlFor="complaint-description">Description</label>
           <textarea
             id="complaint-description"
+            className="ui-textarea min-h-32"
             value={form.description}
             onChange={(event) => setForm({ ...form, description: event.target.value })}
             required
           />
         </div>
         <div>
-          <label htmlFor="complaint-urgency">
+          <label htmlFor="complaint-urgency" className="flex min-h-11 items-center gap-3">
             <input
               id="complaint-urgency"
               type="checkbox"
@@ -218,13 +222,14 @@ export function ComplaintSubmission() {
             Mark as urgent
           </label>
         </div>
-        {formError ? <p role="alert">{formError}</p> : null}
-        <button type="submit" disabled={saving}>
+        {formError ? <p role="alert" className="ui-feedback ui-feedback--error">{formError}</p> : null}
+        <button type="submit" className="ui-button ui-button--primary justify-self-start" disabled={saving}>
           Submit complaint
         </button>
       </form>
-      {trackingError && <p role="alert">{trackingError}</p>}
-      <button type="button" disabled={saving} onClick={() => void loadComplaints()}>Refresh complaint status</button>
+      <div className="min-w-0 space-y-5">
+      {trackingError && <p role="alert" className="ui-feedback ui-feedback--error">{trackingError}</p>}
+      <button type="button" className="ui-button" disabled={saving} onClick={() => void loadComplaints()}>Refresh complaint status</button>
       <ComplaintTrackingView
         complaints={complaints}
         state={state}
@@ -232,11 +237,11 @@ export function ComplaintSubmission() {
         confirmation={confirmation}
         renderActions={(complaint) => (
           <div className="flex flex-wrap gap-3">
-            {complaint.canEscalate && <button type="button" disabled={saving} onClick={() => void escalate(complaint)}>Escalate to Manager</button>}
+            {complaint.canEscalate && <button type="button" className="ui-button ui-button--primary" disabled={saving} onClick={() => void escalate(complaint)}>Escalate to Manager</button>}
             {complaint.status === "Resolved" && (
               <>
-                <button type="button" disabled={saving} onClick={() => startFollowUp(complaint, "recurrence")}>Report recurrence</button>
-                <button type="button" disabled={saving} onClick={() => startFollowUp(complaint, "disagreement")}>Disagree with outcome</button>
+                <button type="button" className="ui-button" disabled={saving} onClick={() => startFollowUp(complaint, "recurrence")}>Report recurrence</button>
+                <button type="button" className="ui-button" disabled={saving} onClick={() => startFollowUp(complaint, "disagreement")}>Disagree with outcome</button>
               </>
             )}
           </div>
@@ -247,6 +252,8 @@ export function ComplaintSubmission() {
           }
         }}
       />
+      </div>
+      </div>
     </section>
   );
 }

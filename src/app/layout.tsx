@@ -5,6 +5,7 @@ import { AUTH_COOKIE_NAME } from "../business/modules/auth/auth-cookie";
 import { JwtService } from "../business/modules/auth/jwt-service";
 import { isLostFoundWarden } from "../business/modules/lost-found/claim-contract";
 import { SignOutButton } from "../components/auth/sign-out-button";
+import { AppShell, ShellLink } from "../components/layout/app-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -30,34 +31,61 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body>
-        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-4 border-b border-slate-200 px-6 py-4 text-sm">
-          <Link href="/" className="font-semibold">Hostel Management System</Link>
-          {role === "STUDENT" && (
-            <>
-              <Link href="/schedule">My Schedule</Link>
-              <Link href="/laundry">Laundry</Link>
-              <Link href="/lost-found">Lost &amp; Found</Link>
-              <Link href="/complaints">My Complaints</Link>
-              <Link href="/meals/arrangements">My meal arrangements</Link>
-            </>
-          )}
-          {identity?.role === "WARDEN" && isLostFoundWarden(identity.userId) && <Link href="/warden/lost-found">Lost &amp; Found claims</Link>}
-          {role === "WARDEN" && <Link href="/warden/complaints">Complaint Queue</Link>}
-          {role === "WARDEN" && <Link href="/warden/meal-arrangements">Meal audit and approvals</Link>}
-          {role === "WARDEN" && <Link href="/warden/portion-logs">Meal portion audits</Link>}
-          {role === "STUDENT" && <Link href="/meals/menu">Meal menu</Link>}
-          {role === "KITCHEN_STAFF" && <Link href="/kitchen/menus">Manage weekly menu</Link>}
-          {role === "KITCHEN_STAFF" && <Link href="/kitchen/meal-arrangements">Meal arrangements</Link>}
-          {role === "KITCHEN_STAFF" && <Link href="/kitchen/portion-logs">Meal portion logs</Link>}
-          {role === "MANAGER" && <Link href="/manager/complaints">Escalated complaints</Link>}
-          {role === "MANAGER" && <Link href="/manager/meal-collection-windows">Meal collection hours</Link>}
-          {(role === "STUDENT" || role === "WARDEN" || role === "MANAGER") && <Link href="/responsibilities">Shared Responsibilities</Link>}
-          {role === "WARDEN" && <Link href="/warden/responsibility-assistance">Warden Assistance</Link>}
-          {(role === "WARDEN" || role === "MANAGER") && <Link href="/room-management">Room Management</Link>}
-          {role && <Link href="/notifications">Notifications</Link>}
-          {role ? <SignOutButton /> : <Link href="/login">Sign in</Link>}
-        </nav>
-        {children}
+        {role ? (
+          <AppShell
+            roleLabel={{ STUDENT: "Student", WARDEN: "Warden", KITCHEN_STAFF: "Kitchen Staff", MANAGER: "Hostel Manager" }[role]}
+            signOut={<SignOutButton />}
+            navigation={
+              <nav aria-label="Main navigation" className="shell-navigation">
+                <div className="shell-nav-group">
+                  <p className="shell-group-label">Workspace</p>
+                  <ShellLink href="/">Overview</ShellLink>
+                  {role === "STUDENT" && <ShellLink href="/schedule">My Schedule</ShellLink>}
+                  {(role === "STUDENT" || role === "WARDEN" || role === "MANAGER") && <ShellLink href="/responsibilities">Shared Responsibilities</ShellLink>}
+                  {role === "WARDEN" && <ShellLink href="/warden/responsibility-assistance">Warden Assistance</ShellLink>}
+                </div>
+                {(role === "STUDENT" || role === "WARDEN" || role === "MANAGER") && (
+                  <div className="shell-nav-group">
+                    <p className="shell-group-label">Hostel services</p>
+                    {role === "STUDENT" && <ShellLink href="/complaints">My Complaints</ShellLink>}
+                    {role === "STUDENT" && <ShellLink href="/laundry">Laundry</ShellLink>}
+                    {role === "STUDENT" && <ShellLink href="/lost-found">Lost &amp; Found</ShellLink>}
+                    {role === "WARDEN" && <ShellLink href="/warden/complaints">Complaint Queue</ShellLink>}
+                    {identity?.role === "WARDEN" && isLostFoundWarden(identity.userId) && <ShellLink href="/warden/lost-found">Lost &amp; Found claims</ShellLink>}
+                    {role === "MANAGER" && <ShellLink href="/manager/complaints">Escalated complaints</ShellLink>}
+                    {(role === "WARDEN" || role === "MANAGER") && <ShellLink href="/room-management">Room Management</ShellLink>}
+                  </div>
+                )}
+                <div className="shell-nav-group">
+                  <p className="shell-group-label">Meals</p>
+                  {role === "STUDENT" && <ShellLink href="/meals/menu">Meal menu</ShellLink>}
+                  {role === "STUDENT" && <ShellLink href="/meals/arrangements">My meal arrangements</ShellLink>}
+                  {role === "WARDEN" && <ShellLink href="/warden/meal-arrangements">Meal audit and approvals</ShellLink>}
+                  {role === "WARDEN" && <ShellLink href="/warden/portion-logs">Meal portion audits</ShellLink>}
+                  {role === "KITCHEN_STAFF" && <ShellLink href="/kitchen/menus">Manage weekly menu</ShellLink>}
+                  {role === "KITCHEN_STAFF" && <ShellLink href="/kitchen/meal-arrangements">Meal arrangements</ShellLink>}
+                  {role === "KITCHEN_STAFF" && <ShellLink href="/kitchen/portion-logs">Meal portion logs</ShellLink>}
+                  {role === "MANAGER" && <ShellLink href="/manager/meal-collection-windows">Meal collection hours</ShellLink>}
+                </div>
+              </nav>
+            }
+          >
+            {children}
+          </AppShell>
+        ) : (
+          <>
+            <header className="public-header">
+              <Link href="/" className="shell-brand">
+                <span className="brand-mark" aria-hidden="true">H</span>
+                <span>Hostel Management System</span>
+              </Link>
+              <nav aria-label="Main navigation">
+                <Link href="/login" className="public-sign-in">Sign in <span aria-hidden="true">↗</span></Link>
+              </nav>
+            </header>
+            {children}
+          </>
+        )}
       </body>
     </html>
   );

@@ -17,7 +17,7 @@ type Claim = {
 type Results = { claims: Claim[]; nextCursor: string | null };
 type Action = "APPROVED" | "REJECTED" | "HANDOVER";
 
-const button = "rounded border border-slate-400 bg-white px-3 py-2 disabled:opacity-50";
+const button = "ui-button";
 const wardenEndpoint = "/api/warden/lost-found/claims";
 
 export function ClaimList({ warden = false, revision = 0 }: { warden?: boolean; revision?: number }) {
@@ -62,11 +62,11 @@ export function ClaimList({ warden = false, revision = 0 }: { warden?: boolean; 
 
   return (
     <section className="space-y-3" aria-label={warden ? "Lost & Found claim queue" : "My claims"}>
-      <h2 className="text-lg font-semibold">{warden ? "Lost & Found claim queue" : "My claims"}</h2>
+      <h2 className="text-lg font-semibold text-[var(--color-brand)]">{warden ? "Lost & Found claim queue" : "My claims"}</h2>
       {warden && (
         <div className="flex flex-wrap items-end gap-2">
-          <label>Claim status
-            <select className="block rounded border border-slate-400 p-2" value={filter} onChange={(event) => {
+          <label className="ui-field min-w-0">Claim status
+            <select className="ui-select" value={filter} onChange={(event) => {
               setFilter(event.target.value);
               setCursor(null);
             }}>
@@ -79,15 +79,15 @@ export function ClaimList({ warden = false, revision = 0 }: { warden?: boolean; 
           <button className={button} type="button" disabled={busy} onClick={() => setReload((current) => current + 1)}>Refresh claims</button>
         </div>
       )}
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
-      {!results && !error && <p role="status">Loading claims…</p>}
+      {notice && <p className="ui-feedback ui-feedback--success" role="status">{notice}</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
+      {!results && !error && <p className="ui-feedback ui-feedback--info" role="status">Loading claims…</p>}
       {results?.claims.length === 0 && <p>No claims to show.</p>}
       <ul className="space-y-2">
         {results?.claims.map((claim) => (
-          <li key={claim.id} className="space-y-2 rounded border border-slate-200 p-4">
-            <h3 className="font-semibold">{claim.item.title}</h3>
-            <p className="capitalize">{claim.status.toLowerCase()} · Item {claim.item.status.toLowerCase()}</p>
+          <li key={claim.id} className="ui-panel min-w-0 space-y-4 break-words p-5 sm:p-6">
+            <h3 className="text-base font-semibold text-[var(--color-brand)]">{claim.item.title}</h3>
+            <p className="ui-status capitalize">{claim.status.toLowerCase()} · Item {claim.item.status.toLowerCase()}</p>
             {warden && (
               <>
                 <p>Claimant {claim.claimant?.fullName}</p>
@@ -99,18 +99,18 @@ export function ClaimList({ warden = false, revision = 0 }: { warden?: boolean; 
             {claim.reviewedAt && <p>Reviewed {formatKarachiDateTime(claim.reviewedAt)}</p>}
             {claim.handoverAt && <p>Handed over {formatKarachiDateTime(claim.handoverAt)}</p>}
             {warden && claim.status === "PENDING" && claim.item.status === "OPEN" && (
-              <div className="flex gap-2">
-                <button className={button} type="button" disabled={busy} onClick={() => void act(claim.id, "APPROVED")}>Approve claim</button>
-                <button className={button} type="button" disabled={busy} onClick={() => void act(claim.id, "REJECTED")}>Reject claim</button>
+              <div className="flex flex-wrap gap-3">
+                <button className="ui-button ui-button--primary" type="button" disabled={busy} onClick={() => void act(claim.id, "APPROVED")}>Approve claim</button>
+                <button className="ui-button ui-button--danger" type="button" disabled={busy} onClick={() => void act(claim.id, "REJECTED")}>Reject claim</button>
               </div>
             )}
             {warden && claim.status === "APPROVED" && claim.item.status === "CLAIMED" && !claim.handoverAt && (
-              <button className={button} type="button" disabled={busy} onClick={() => void act(claim.id, "HANDOVER")}>Record handover</button>
+              <button className="ui-button ui-button--primary" type="button" disabled={busy} onClick={() => void act(claim.id, "HANDOVER")}>Record handover</button>
             )}
           </li>
         ))}
       </ul>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-3">
         {cursor && <button className={button} type="button" onClick={() => setCursor(null)}>First page</button>}
         {results?.nextCursor && <button className={button} type="button" onClick={() => setCursor(results.nextCursor)}>Next page</button>}
       </div>

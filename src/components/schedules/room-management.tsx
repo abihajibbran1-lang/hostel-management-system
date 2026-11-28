@@ -19,8 +19,8 @@ type Membership = {
 };
 type Directory = { role: "MANAGER" | "WARDEN"; houses: House[]; memberships: Membership[] };
 
-const inputStyle = "block w-full rounded border border-slate-300 bg-white p-2";
-const buttonStyle = "rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-60";
+const inputStyle = "ui-input";
+const buttonStyle = "ui-button ui-button--primary justify-self-start";
 
 export function RoomManagement() {
   const [directory, setDirectory] = useState<Directory | null>(null);
@@ -84,9 +84,9 @@ export function RoomManagement() {
 
   function form(title: string, action: string, fields: ReactNode) {
     return (
-      <form method="post" className="space-y-2 rounded border border-slate-200 bg-white p-4"
+      <form method="post" className="ui-panel grid content-start gap-4 p-5 sm:p-6"
         onSubmit={(event) => submit(action, event)}>
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold text-[var(--color-brand)]">{title}</h2>
         {fields}
         <button disabled={busy} className={buttonStyle}>Save</button>
       </form>
@@ -95,53 +95,53 @@ export function RoomManagement() {
 
   if (!directory) {
     return error
-      ? <p role="alert">{error} <Link href="/login" className="underline">Sign in</Link></p>
-      : <p role="status">Loading room records…</p>;
+      ? <p role="alert" className="ui-feedback ui-feedback--error">{error} <Link href="/login" className="underline">Sign in</Link></p>
+      : <p role="status" className="ui-feedback ui-feedback--info">Loading room records…</p>;
   }
 
   const { role, houses, memberships } = directory;
   const houseSelect = (
-    <label className="block">House
-      <select name="houseId" required className={inputStyle}>
+    <label className="ui-field min-w-0">House
+      <select name="houseId" required className="ui-select">
         <option value="">Select a house</option>
         {houses.map((house) => <option key={house.id} value={house.id}>{house.name}</option>)}
       </select>
     </label>
   );
   return (
-    <div className="mt-4 space-y-6">
-      {error && <p role="alert" className="text-red-800">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="mt-6 min-w-0 space-y-8">
+      {error && <p role="alert" className="ui-feedback ui-feedback--error">{error}</p>}
+      {notice && <p role="status" className="ui-feedback ui-feedback--success">{notice}</p>}
+      <div className="grid items-stretch gap-5 xl:grid-cols-2">
         {role === "MANAGER" && (
           <>
-            {form("Add a house", "createHouse", <label className="block">House name
+            {form("Add a house", "createHouse", <label className="ui-field min-w-0">House name
               <input name="name" required maxLength={120} className={inputStyle} />
             </label>)}
             {form("Add a room", "createRoom", <>
               {houseSelect}
-              <label className="block">Room number
+              <label className="ui-field min-w-0">Room number
                 <input name="roomNumber" required maxLength={120} className={inputStyle} />
               </label>
-              <label className="block">Capacity
+              <label className="ui-field min-w-0">Capacity
                 <input name="capacity" type="number" min={1} required className={inputStyle} />
               </label>
             </>)}
             {form("Assign a Warden", "assignWarden", <>
               {houseSelect}
-              <label className="block">Warden account ID
+              <label className="ui-field min-w-0">Warden account ID
                 <input name="userId" required className={inputStyle} />
               </label>
-              <label className="block"><input name="primary" type="checkbox" /> Designate as primary Warden</label>
+              <label className="flex items-start gap-3"><input className="mt-1 h-4 w-4 shrink-0" name="primary" type="checkbox" /> Designate as primary Warden</label>
             </>)}
           </>
         )}
         {form("Place or transfer a student", "placeStudent", <>
-          <label className="block">Student account ID
+          <label className="ui-field min-w-0">Student account ID
             <input name="userId" required className={inputStyle} />
           </label>
-          <label className="block">Room
-            <select name="roomId" required className={inputStyle}>
+          <label className="ui-field min-w-0">Room
+            <select name="roomId" required className="ui-select">
               <option value="">Select a room</option>
               {houses.map((house) => (
                 <optgroup key={house.id} label={house.name}>
@@ -155,13 +155,13 @@ export function RoomManagement() {
         </>)}
       </div>
       {role === "MANAGER" && houses.some((house) => house.wardens.length > 0) && (
-        <section>
-          <h2 className="font-semibold">Warden assignments</h2>
-          <ul className="mt-2 space-y-2">
+        <section className="min-w-0 space-y-4 border-t border-[var(--color-border)] pt-6">
+          <h2 className="text-lg font-semibold text-[var(--color-brand)]">Warden assignments</h2>
+          <ul className="divide-y divide-[var(--color-border)] rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
             {houses.flatMap((house) => house.wardens.map(({ userId }) => (
-              <li key={`${house.id}:${userId}`} className="break-words">
+              <li key={`${house.id}:${userId}`} className="min-w-0 break-words px-5 py-4 text-sm leading-7 [overflow-wrap:anywhere]">
                 {house.name} · {userId} {userId === house.primaryWardenId && "(primary)"}{" "}
-                <button type="button" disabled={busy} className="underline"
+                <button type="button" disabled={busy} className="ui-button ui-button--danger m-1"
                   onClick={() => void save({ action: "removeWarden", houseId: house.id, userId })}>
                   Remove
                 </button>
@@ -170,16 +170,16 @@ export function RoomManagement() {
           </ul>
         </section>
       )}
-      <section>
-        <h2 className="font-semibold">Current room assignments</h2>
+      <section className="min-w-0 space-y-4 border-t border-[var(--color-border)] pt-6">
+        <h2 className="text-lg font-semibold text-[var(--color-brand)]">Current room assignments</h2>
         {!memberships.length && <p>No current assignments.</p>}
-        <ul className="mt-2 space-y-2">
+        <ul className="divide-y divide-[var(--color-border)] rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
           {memberships.map((membership) => (
-            <li key={membership.id} className="break-words">
+            <li key={membership.id} className="min-w-0 break-words px-5 py-4 text-sm leading-7 [overflow-wrap:anywhere]">
               Room {membership.room.roomNumber} · {membership.userId} ·{" "}
               {membership.verifiedAt ? "Verified" : "Awaiting verification"}{" "}
               {role === "WARDEN" && !membership.verifiedAt && (
-                <button type="button" disabled={busy} className="underline"
+                <button type="button" disabled={busy} className="ui-button m-1"
                   onClick={() => void save({ action: "verifyMembership",
                     userId: membership.userId, membershipId: membership.id })}>
                   Verify assignment

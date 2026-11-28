@@ -132,17 +132,19 @@ export function PersonalSchedule() {
   }
 
   return (
-    <section className="mx-auto max-w-3xl p-6 sm:p-8" aria-labelledby="schedule-heading">
+    <section className="mx-auto max-w-6xl px-4 py-6 sm:p-8" aria-labelledby="schedule-heading">
       <header className="mb-6">
-        <h1 id="schedule-heading" className="text-2xl font-semibold">My Schedule</h1>
-        <p className="mt-1 text-sm text-slate-600">Your activities are private to your account.</p>
+        <h1 id="schedule-heading" className="text-[var(--color-brand)]">My Schedule</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted)]">Your activities are private to your account.</p>
       </header>
 
-      <label className="block max-w-xs text-sm font-medium" htmlFor="schedule-date">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0">
+      <label className="ui-field max-w-xs" htmlFor="schedule-date">
         Day
         <input
           id="schedule-date"
-          className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+          className="ui-input"
           type="date"
           value={selectedDate}
           onChange={(event) => setSelectedDate(event.currentTarget.value)}
@@ -157,45 +159,46 @@ export function PersonalSchedule() {
           onRetry={() => void loadSchedules(selectedDate)}
         />
       </div>
+      </div>
 
-      <form className="mt-8 space-y-4 rounded-xl border border-slate-200 bg-white p-5" onSubmit={saveSchedule}>
-        <h2 className="text-lg font-semibold">{editingId ? "Edit activity" : "Add an activity"}</h2>
-        <label className="block text-sm font-medium" htmlFor="schedule-title">
+      <form className="ui-panel grid min-w-0 gap-5 p-5" onSubmit={saveSchedule}>
+        <h2 className="text-lg font-semibold text-[var(--color-brand)]">{editingId ? "Edit activity" : "Add an activity"}</h2>
+        <label className="ui-field" htmlFor="schedule-title">
           Activity
           <input
             id="schedule-title"
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+            className="ui-input"
             value={form.title}
             onChange={(event) => setForm((current) => ({ ...current, title: event.currentTarget.value }))}
             required
           />
         </label>
-        <label className="block text-sm font-medium" htmlFor="schedule-description">
-          Description <span className="font-normal text-slate-500">(optional)</span>
+        <label className="ui-field" htmlFor="schedule-description">
+          <span>Description <span className="font-normal text-[var(--color-muted)]">(optional)</span></span>
           <textarea
             id="schedule-description"
-            className="mt-1 block min-h-20 w-full rounded-md border border-slate-300 px-3 py-2"
+            className="ui-textarea min-h-24"
             value={form.description}
             onChange={(event) => setForm((current) => ({ ...current, description: event.currentTarget.value }))}
           />
         </label>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium" htmlFor="schedule-start">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <label className="ui-field min-w-0" htmlFor="schedule-start">
             Starts (Karachi time)
             <input
               id="schedule-start"
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+              className="ui-input"
               type="datetime-local"
               value={form.startAt}
               onChange={(event) => setForm((current) => ({ ...current, startAt: event.currentTarget.value }))}
               required
             />
           </label>
-          <label className="block text-sm font-medium" htmlFor="schedule-end">
+          <label className="ui-field min-w-0" htmlFor="schedule-end">
             Ends (Karachi time)
             <input
               id="schedule-end"
-              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2"
+              className="ui-input"
               type="datetime-local"
               value={form.endAt}
               onChange={(event) => setForm((current) => ({ ...current, endAt: event.currentTarget.value }))}
@@ -203,22 +206,23 @@ export function PersonalSchedule() {
             />
           </label>
         </div>
-        {formError ? <p role="alert" className="text-sm text-red-700">{formError}</p> : null}
+        {formError ? <p role="alert" className="ui-feedback ui-feedback--error">{formError}</p> : null}
         <div className="flex flex-wrap gap-2">
           <button
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="ui-button ui-button--primary"
             type="submit"
             disabled={saving}
           >
             {saving ? "Saving…" : editingId ? "Save changes" : "Add activity"}
           </button>
           {editingId ? (
-            <button className="rounded-md border border-slate-300 px-4 py-2 text-sm" type="button" onClick={resetForm}>
+            <button className="ui-button" type="button" onClick={resetForm}>
               Cancel edit
             </button>
           ) : null}
         </div>
       </form>
+      </div>
     </section>
   );
 }

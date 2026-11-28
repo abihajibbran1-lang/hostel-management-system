@@ -1,5 +1,22 @@
 # Workflow Evidence Log
 
+## UI redesign — 28–29 November 2026
+
+Abiha directed and approved the phased presentation redesign on `ui-design`. Codex performed the AI-assisted implementation and verification. This cross-slice follow-up preserves the original implementation/self-testing allocation below and in the [group contribution log](GROUP_CONTRIBUTION_LOG.md); it does not imply that the other slice owners performed this redesign or that Abiha manually executed the agent's checks.
+
+| Checkpoint | Work | Evidence |
+|---|---|---|
+| Phases 00–03 | Source/reference audit; approved palette, typography and shared native-control styles; light role-aware shell/mobile navigation; existing login and home presentation | Local signed-off commit `cacc65a`; [audit](UI_REDESIGN_AUDIT.md) |
+| Phases 04–05 | Schedule, responsibilities, assistance, inbox, Student/Warden/Manager complaint presentation | Local signed-off commit `851eb5b`; isolated browser/action checks and 187 passing tests |
+| Phases 06–08 | Existing menus, meal reservations/notices, logging/audits and collection hours; laundry; Lost & Found report/detail/claims and Warden verification | Local signed-off commit `2467f14`; 11 screen variants at four widths, fixture-based action checks and 187 passing tests |
+| Phases 09–10 | Existing Manager/Warden room management; final route/role presentation review; contribution/evidence reconciliation | Current uncommitted changes; [final verification record](UI_REDESIGN_VERIFICATION.md) |
+
+The canonical design-system file remains absent. The user explicitly approved the recovered `ff0f878:UI_DESIGN_SYSTEM.md`, as recorded in the audit. The visual source did not authorize behavior changes. Backend/services/workers, transaction locking, storage, schema, environment, dependencies, configuration and test files remain unchanged across the redesign baseline comparison (`48c36a4`).
+
+Final `npm.cmd run lint`, `npm.cmd run typecheck -- --incremental false`, `npm.cmd test` (187 passed, no failures/skips), `npm.cmd run build` and `git diff --check` passed. Requests, hooks and existing form/action attributes were compared with the original branch baseline. The room files differ only in styling after normalization. The final verification record distinguishes the 21-route browser presentation matrix, temporary synthetic fixtures and real production build from live API/session/database acceptance. Local screenshots are temporary artifacts; no credentials or real resident data were used.
+
+An existing personal-schedule text-entry crash was reproduced in both the original and redesigned component (`event.currentTarget.value` inside a state updater). It remains unchanged and requires a separately authorized functional fix. Human visual approval, live integration and independent acceptance remain pending. No push or merge was performed; phases 09–10 remain uncommitted for review.
+
 ## Documentation reconciliation — 28 November 2026
 
 The team confirmed implementation and self-testing ownership: Khadija S00–S02; Ifadha S03–S05; Reema S06–S07; Abiha S08–S11; Ishmal S12–S14. The contribution log is ordered by slice and the testing summary covers all fifteen slices. Historical checkpoints below retain their original context; later entries supersede earlier pending items, including the S09–S11 snapshot regression subsequently passed in S11.

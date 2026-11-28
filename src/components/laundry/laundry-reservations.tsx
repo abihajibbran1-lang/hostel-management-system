@@ -7,8 +7,8 @@ type Machine = { id: string; name: string; location: string };
 type Slot = { id: string; startAt: string; endAt: string; status: "AVAILABLE" | "BOOKED" | "UNAVAILABLE" };
 type Booking = { id: string; machine: Machine; startAt: string; endAt: string; status: string; canCancel: boolean };
 type Machines = { machines: Machine[]; today: string; through: string };
-const button = "rounded border border-slate-400 bg-white px-3 py-2 disabled:opacity-50";
-const input = "block rounded border border-slate-400 bg-white p-2";
+const button = "ui-button";
+const input = "ui-input";
 
 async function read<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...options });
@@ -76,48 +76,48 @@ export function LaundryReservations() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 p-6">
-      <h1 className="text-2xl font-semibold">Laundry reservations</h1>
-      <p>Hourly slots run from 8 a.m. to 8 p.m. Karachi time. Book up to six days ahead.</p>
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
-      {!settings && !error && <p role="status">Loading machines…</p>}
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">Laundry reservations</h1>
+      <p className="text-sm text-[var(--color-muted)]">Hourly slots run from 8 a.m. to 8 p.m. Karachi time. Book up to six days ahead.</p>
+      {notice && <p className="ui-feedback ui-feedback--success" role="status">{notice}</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
+      {!settings && !error && <p className="ui-feedback ui-feedback--info" role="status">Loading machines…</p>}
       {settings && !settings.machines.length && <p>No active laundry machines.</p>}
       {settings && settings.machines.length > 0 && (
         <section className="space-y-3">
-          <div className="flex flex-wrap gap-3">
-            <label>Machine<select className={input} value={machineId} onChange={(event) => {
+          <div className="ui-panel grid gap-4 p-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <label className="ui-field min-w-0">Machine<select className="ui-select" value={machineId} onChange={(event) => {
               setSlots(null); setMachineId(event.currentTarget.value);
             }} disabled={busy}>
               {settings.machines.map(({ id, name, location }) => <option key={id} value={id}>{name} · {location}</option>)}
             </select></label>
-            <label>Date<input className={input} type="date" value={date} min={settings.today} max={settings.through} disabled={busy}
+            <label className="ui-field min-w-0">Date<input className={input} type="date" value={date} min={settings.today} max={settings.through} disabled={busy}
               onChange={(event) => { setSlots(null); setDate(event.currentTarget.value); }} /></label>
           </div>
-          {slotError && <p role="alert">{slotError}</p>}
-          {date && !slots && !slotError && <p role="status">Loading slots…</p>}
+          {slotError && <p className="ui-feedback ui-feedback--error" role="alert">{slotError}</p>}
+          {date && !slots && !slotError && <p className="ui-feedback ui-feedback--info" role="status">Loading slots…</p>}
           {!date && <p>Choose a date to view slots.</p>}
-          <ul className="grid gap-2 sm:grid-cols-3">
-            {slots?.map((slot) => <li key={slot.id} className="space-y-2 rounded border bg-white p-3">
-              <p>{formatKarachiDateTime(slot.startAt)}</p>
-              <p>{slot.status === "AVAILABLE" ? "Available" : slot.status === "BOOKED" ? "Booked" : "Unavailable"}</p>
-              {slot.status === "AVAILABLE" && <button type="button" className={button} disabled={busy} onClick={() => void act(slot.id, false)}>Reserve slot</button>}
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {slots?.map((slot) => <li key={slot.id} className="ui-panel min-w-0 space-y-3 p-4">
+              <p className="text-sm font-medium tabular-nums">{formatKarachiDateTime(slot.startAt)}</p>
+              <p className={slot.status === "AVAILABLE" ? "ui-status ui-status--success block w-fit" : slot.status === "BOOKED" ? "ui-status ui-status--info block w-fit" : "ui-status block w-fit"}>{slot.status === "AVAILABLE" ? "Available" : slot.status === "BOOKED" ? "Booked" : "Unavailable"}</p>
+              {slot.status === "AVAILABLE" && <button type="button" className="ui-button ui-button--primary" disabled={busy} onClick={() => void act(slot.id, false)}>Reserve slot</button>}
             </li>)}
           </ul>
         </section>
       )}
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">My reservations</h2>
+      <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
+        <h2 className="text-lg font-semibold text-[var(--color-brand)]">My reservations</h2>
         <button type="button" className={button} disabled={busy} onClick={() => {
           setError(""); setRefresh((value) => value + 1);
         }}>Refresh availability</button>
-        {historyError && <p role="alert">{historyError}</p>}
+        {historyError && <p className="ui-feedback ui-feedback--error" role="alert">{historyError}</p>}
         {history?.length === 0 && <p>No laundry reservations yet.</p>}
-        <ul className="space-y-2">{history?.map((item) => <li key={item.id} className="rounded border bg-white p-3">
+        <ul className="space-y-2">{history?.map((item) => <li key={item.id} className="ui-panel min-w-0 space-y-3 break-words p-5">
           <p>{item.machine.name} · {item.machine.location}</p>
           <p>{formatKarachiDateTime(item.startAt)}</p>
-          <p className="capitalize">{item.status.toLowerCase()}</p>
-          {item.canCancel && <button type="button" className={button} disabled={busy} onClick={() => void act(item.id, true)}>Cancel reservation</button>}
+          <p className="ui-status block w-fit capitalize">{item.status.toLowerCase()}</p>
+          {item.canCancel && <button type="button" className="ui-button ui-button--danger" disabled={busy} onClick={() => void act(item.id, true)}>Cancel reservation</button>}
         </li>)}</ul>
       </section>
     </main>

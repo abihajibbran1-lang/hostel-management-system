@@ -14,8 +14,8 @@ function hostelToday() {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-const inputStyle = "rounded border border-slate-400 bg-white p-2";
-const buttonStyle = "rounded border border-slate-400 bg-white px-3 py-2 disabled:opacity-50";
+const inputStyle = "ui-input";
+const buttonStyle = "ui-button";
 
 async function fetchMenu<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...options });
@@ -49,19 +49,19 @@ export function StudentMealMenu() {
   }, [date]);
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Meal menu</h1>
-      <label className="flex items-center gap-2">Date
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">Meal menu</h1>
+      <label className="ui-field max-w-xs">Date
         <input className={inputStyle} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
       </label>
-      {loading && <p role="status">Loading menu…</p>}
-      {error && <p role="alert">{error}</p>}
+      {loading && <p className="ui-feedback ui-feedback--info" role="status">Loading menu…</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
       {!loading && !error && !items.length && <p>No published menu for this date.</p>}
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {items.map((item) => <li key={item.id} className="space-y-1 rounded border bg-white p-4">
-          <h2 className="font-semibold">{MEAL_LABELS[item.mealType]}</h2>
+      <ul className="grid gap-5 lg:grid-cols-3">
+        {items.map((item) => <li key={item.id} className="ui-panel min-w-0 space-y-3 break-words p-5">
+          <h2 className="text-lg font-semibold text-[var(--color-brand)]">{MEAL_LABELS[item.mealType]}</h2>
           <p>{item.name}</p>
-          {item.description && <p className="text-sm text-slate-700">{item.description}</p>}
+          {item.description && <p className="text-sm text-[var(--color-muted)]">{item.description}</p>}
         </li>)}
       </ul>
     </main>
@@ -173,32 +173,32 @@ export function KitchenWeeklyMenu() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Manage weekly menu</h1>
-      <label className="flex flex-wrap items-center gap-2">Choose a date in the menu week
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">Manage weekly menu</h1>
+      <label className="ui-field max-w-sm">Choose a date in the menu week
         <input type="date" className={inputStyle} value={week} disabled={saving} onChange={(event) => {
           const date = event.target.value;
           setWeek(menuDateSchema.safeParse(date).success ? menuDateString(menuWeekStart(toMenuDate(date))) : date);
         }} />
       </label>
-      {loading && <p role="status">Loading menu…</p>}
-      {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
-      {!loading && weekLoaded && !menu && <button type="button" className={buttonStyle} disabled={saving} onClick={() => void createMenu()}>Create draft</button>}
+      {loading && <p className="ui-feedback ui-feedback--info" role="status">Loading menu…</p>}
+      {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
+      {notice && <p className="ui-feedback ui-feedback--success" role="status">{notice}</p>}
+      {!loading && weekLoaded && !menu && <button type="button" className="ui-button ui-button--primary" disabled={saving} onClick={() => void createMenu()}>Create draft</button>}
       {menu && (
         <form method="post" key={`${menu.id}:${formVersion}`} onSubmit={save} className="space-y-4">
-          <p className="capitalize">{menu.status.toLowerCase()}</p>
+          <p className="ui-status capitalize">{menu.status.toLowerCase()}</p>
           <fieldset className="space-y-4" disabled={saving || menu.status === "ARCHIVED"}>
             {menuWeekDates(menu.weekStart).map((date) => (
-              <section key={date} className="space-y-2 rounded border bg-white p-4">
-                <h2 className="font-semibold">{date}</h2>
-                <div className="grid gap-3 sm:grid-cols-3">
+              <section key={date} className="ui-panel min-w-0 space-y-4 p-5 sm:p-6">
+                <h2 className="text-lg font-semibold text-[var(--color-brand)]">{date}</h2>
+                <div className="grid gap-5 lg:grid-cols-3">
                   {slots.filter((slot) => slot.date === date).map(({ key, mealType, saved }) => (
                     <div key={key} className="space-y-2">
-                      <label className="block">{MEAL_LABELS[mealType]}
+                      <label className="ui-field min-w-0">{MEAL_LABELS[mealType]}
                         <input className={`block w-full ${inputStyle}`} name={`${key}:name`} defaultValue={saved?.name} />
                       </label>
-                      <label className="block">Description (optional)
+                      <label className="ui-field min-w-0">Description (optional)
                         <input className={`block w-full ${inputStyle}`} name={`${key}:description`} defaultValue={saved?.description ?? ""} />
                       </label>
                     </div>
@@ -207,7 +207,7 @@ export function KitchenWeeklyMenu() {
               </section>
             ))}
             <button type="submit" className={buttonStyle}>Save menu</button>{" "}
-            {menu.status === "DRAFT" && <button type="submit" value="publish" className={buttonStyle}>Save and publish</button>}
+            {menu.status === "DRAFT" && <button type="submit" value="publish" className="ui-button ui-button--primary">Save and publish</button>}
           </fieldset>
         </form>
       )}

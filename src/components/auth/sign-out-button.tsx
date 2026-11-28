@@ -25,10 +25,11 @@ export function SignOutButton() {
 
   return (
     <>
-      <button type="button" disabled={busy} onClick={() => void signOut()} className="underline">
+      <button type="button" disabled={busy} onClick={() => void signOut()} className="ui-button ui-button--text shell-sign-out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H4v16h5M14 8l4 4-4 4M8 12h12" /></svg>
         {busy ? "Signing out…" : "Sign out"}
       </button>
-      {error && <span role="alert">Could not sign out. Try again.</span>}
+      {error && <span role="alert" className="shell-sign-out-error">Could not sign out. Try again.</span>}
     </>
   );
 }

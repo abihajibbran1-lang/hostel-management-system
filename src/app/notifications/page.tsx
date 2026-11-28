@@ -2,7 +2,7 @@ import { NotificationInbox } from "../../components/notifications/notification-i
 
 export default function NotificationsPage() {
   return (
-    <main className="mx-auto max-w-2xl p-8">
+    <main className="mx-auto max-w-5xl px-4 py-6 sm:p-8">
       <NotificationInbox />
     </main>
   );

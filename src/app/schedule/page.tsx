@@ -2,7 +2,7 @@ import { PersonalSchedule } from "../../components/schedules/personal-schedule.t
 
 export default function SchedulePage() {
   return (
-    <main className="min-h-screen">
+    <main>
       <PersonalSchedule />
     </main>
   );

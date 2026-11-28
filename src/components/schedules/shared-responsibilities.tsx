@@ -16,8 +16,8 @@ type Duty = {
 type Directory = { role: string; rooms: Room[]; duties: Duty[] };
 type Command = Record<string, unknown>;
 
-const buttonClass = "rounded border border-slate-400 bg-white px-3 py-1.5 disabled:opacity-50";
-const fieldClass = "mt-1 block w-full rounded border border-slate-400 p-2";
+const buttonClass = "ui-button";
+const fieldClass = "ui-input mt-2";
 const stateName = (state: string) => state.toLowerCase().replaceAll("_", " ");
 
 function DutyForm({ duty, room, onSubmit, busy }: {
@@ -44,25 +44,25 @@ function DutyForm({ duty, room, onSubmit, busy }: {
     });
   }
   return (
-    <form method="post" onSubmit={submit} className="space-y-2">
+    <form method="post" onSubmit={submit} className="mt-5 grid gap-4">
       <label className="block">Duty name<input className={fieldClass} name="title" defaultValue={duty?.title} maxLength={200} required /></label>
-      <label className="block">Description<textarea className={fieldClass} name="description" defaultValue={duty?.description} maxLength={2000} required /></label>
+      <label className="block">Description<textarea className={`${fieldClass} min-h-24`} name="description" defaultValue={duty?.description} maxLength={2000} required /></label>
       <label className="block">Due (Karachi time)<input className={fieldClass} type="datetime-local" name="dueAt" defaultValue={duty ? utcToKarachiDateTime(duty.dueAt) : undefined} required /></label>
       {room && (
         <>
           <label className="block">Acceptance deadline (Karachi time)<input className={fieldClass} type="datetime-local" name="acceptanceDeadline" defaultValue={duty?.acceptanceDeadline ? utcToKarachiDateTime(duty.acceptanceDeadline) : undefined} required /></label>
-          <fieldset><legend>Assigned residents</legend>
+          <fieldset className="border-t border-[var(--color-border)] pt-4"><legend className="pr-3">Assigned residents</legend>
             {room.residents.map(({ userId, student }) => (
-              <label className="block" key={userId}>
+              <label className="flex min-h-11 items-center gap-3 py-2" key={userId}>
                 <input type="checkbox" name="assignees" value={userId} defaultChecked={duty?.assignments.some((part) => part.studentUserId === userId && part.status !== "WITHDRAWN")} />{" "}{student.fullName}
               </label>
             ))}
-            {!room.residents.length && <p>No verified residents yet.</p>}
+            {!room.residents.length && <p className="ui-meta">No verified residents yet.</p>}
           </fieldset>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
-      <button className={buttonClass} disabled={busy || Boolean(room && !room.residents.length)}>{room ? "Save distribution" : "Propose duty"}</button>
+      {error && <p role="alert" className="ui-feedback ui-feedback--error">{error}</p>}
+      <button className={`${buttonClass} ui-button--primary justify-self-start`} disabled={busy || Boolean(room && !room.residents.length)}>{room ? "Save distribution" : "Propose duty"}</button>
     </form>
   );
 }
@@ -114,26 +114,26 @@ export function SharedResponsibilities({ assistanceOnly = false }: { assistanceO
 
   const room = data?.rooms.find((item) => item.id === roomId);
   return (
-    <main className="mx-auto max-w-4xl space-y-5 p-6">
-      <h1 className="text-2xl font-semibold">{assistanceOnly ? "Warden assistance" : "Shared responsibilities"}</h1>
-      {error && <p role="alert" className="text-red-800">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
-      {!data && !error && <p role="status">Loading shared duties…</p>}
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">{assistanceOnly ? "Warden assistance" : "Shared responsibilities"}</h1>
+      {error && <p role="alert" className="ui-feedback ui-feedback--error">{error}</p>}
+      {notice && <p role="status" className="ui-feedback ui-feedback--success">{notice}</p>}
+      {!data && !error && <p role="status" className="ui-feedback ui-feedback--info">Loading shared duties…</p>}
       {data?.role === "STUDENT" && (
-        <details className="rounded border bg-white p-4"><summary>Propose a shared duty</summary>
+        <details className="ui-panel p-5"><summary className="cursor-pointer font-medium text-[var(--color-brand)]">Propose a shared duty</summary>
           <DutyForm busy={busy} onSubmit={(command) => void save(command)} />
         </details>
       )}
       {data?.role === "WARDEN" && !assistanceOnly && (
-        <details className="rounded border bg-white p-4"><summary>Create a shared duty</summary>
-          <label className="block">Room<select className={fieldClass} value={roomId} onChange={(event) => setRoomId(event.target.value)}>
+        <details className="ui-panel p-5"><summary className="cursor-pointer font-medium text-[var(--color-brand)]">Create a shared duty</summary>
+          <label className="mt-5 block max-w-md">Room<select className={fieldClass} value={roomId} onChange={(event) => setRoomId(event.target.value)}>
             <option value="">Choose a room</option>
             {data.rooms.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select></label>
           {room && <DutyForm key={room.id} room={room} busy={busy} onSubmit={(command) => void save(command)} />}
         </details>
       )}
-      {data && !data.duties.length && <p>{assistanceOnly ? "No active assistance requests." : "No shared duties yet."}</p>}
+      {data && !data.duties.length && <p className="ui-panel py-8 text-sm text-[var(--color-muted)]">{assistanceOnly ? "No active assistance requests." : "No shared duties yet."}</p>}
       {data?.duties.map((duty) => {
         const wardensRoom = data.rooms.find((item) => item.id === duty.roomId);
         const part = duty.assignments.find((item) => item.status !== "WITHDRAWN");
@@ -145,17 +145,17 @@ export function SharedResponsibilities({ assistanceOnly = false }: { assistanceO
           ...(!closed && (part || duty.isCreator) ? [["cancel", "Request cancellation"]] : []),
         ];
         return (
-          <article key={duty.id} className="space-y-3 rounded border bg-white p-4">
-            <h2 className="text-lg font-semibold">{duty.title}</h2>
-            <p>{duty.description}</p>
-            <p className="capitalize">{!duty.distributed ? "Awaiting distribution" : stateName(duty.status)}</p>
-            {duty.needsRedistribution && <p>Waiting for Warden redistribution.</p>}
-            <p>Due {utcToKarachiDateTime(duty.dueAt).replace("T", " ")} Karachi time</p>
-            {duty.assistance.length > 0 && <p>Warden assistance requested.</p>}
-            {duty.assistance.length > 0 && duty.assistanceRecipientId === null && <p>Manager attention needed. This house has no active primary Warden.</p>}
-            {part && data.role === "STUDENT" && <p>Your assignment is {stateName(part.status)}.</p>}
+          <article key={duty.id} className="ui-panel min-w-0 space-y-4 break-words p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-[var(--color-brand)]">{duty.title}</h2>
+            <p className="whitespace-pre-wrap text-sm">{duty.description}</p>
+            <p className={`ui-status capitalize ${duty.status === "COMPLETED" ? "ui-status--success" : duty.status === "ASSISTANCE_REQUESTED" ? "ui-status--warning" : ""}`}>{!duty.distributed ? "Awaiting distribution" : stateName(duty.status)}</p>
+            {duty.needsRedistribution && <p className="ui-feedback ui-feedback--warning">Waiting for Warden redistribution.</p>}
+            <p className="ui-meta tabular-nums">Due {utcToKarachiDateTime(duty.dueAt).replace("T", " ")} Karachi time</p>
+            {duty.assistance.length > 0 && <p className="text-sm font-medium text-[var(--color-warning-text)]">Warden assistance requested.</p>}
+            {duty.assistance.length > 0 && duty.assistanceRecipientId === null && <p className="ui-feedback ui-feedback--warning">Manager attention needed. This house has no active primary Warden.</p>}
+            {part && data.role === "STUDENT" && <p className="text-sm">Your assignment is {stateName(part.status)}.</p>}
             {wardensRoom && (
-              <ul>{duty.assignments.map((item) => (
+              <ul className="space-y-2 border-y border-[var(--color-border)] py-4 text-sm">{duty.assignments.map((item) => (
                 <li key={item.id}>{wardensRoom.residents.find((resident) => resident.userId === item.studentUserId)?.student.fullName ??
                   "Former or unverified resident"} · {stateName(item.status)}</li>
               ))}</ul>
@@ -173,7 +173,7 @@ export function SharedResponsibilities({ assistanceOnly = false }: { assistanceO
                   {part && !closed && !duty.assistance.length && action("Request Warden assistance", { action: "assistance" }, duty.id)}
                 </div>
                 {reviewKinds.length > 0 && (
-                  <form method="post" className="space-y-2" onSubmit={(event) => {
+                  <form method="post" className="grid gap-4 border-t border-[var(--color-border)] pt-4" onSubmit={(event) => {
                     event.preventDefault();
                     const form = new FormData(event.currentTarget);
                     void save({ action: "requestReview", kind: form.get("kind"), note: form.get("note") }, duty.id);
@@ -188,9 +188,9 @@ export function SharedResponsibilities({ assistanceOnly = false }: { assistanceO
             {duty.writable && data.role === "WARDEN" && (
               <>
                 {!closed && wardensRoom && (
-                  <details><summary>Edit or redistribute</summary>
+                  <details className="border-t border-[var(--color-border)] pt-4"><summary className="cursor-pointer font-medium text-[var(--color-brand)]">Edit or redistribute</summary>
                     <DutyForm key={`${duty.id}:${duty.acceptanceDeadline ?? ""}`} duty={duty} room={wardensRoom} onSubmit={(command) => void save(command, duty.id)} busy={busy} />
-                    <form method="post" className="mt-4 space-y-2" onSubmit={(event) => {
+                    <form method="post" className="mt-6 grid gap-4 border-t border-[var(--color-border)] pt-5" onSubmit={(event) => {
                       event.preventDefault();
                       const form = new FormData(event.currentTarget);
                       void save({ action: "copyEdit", title: form.get("title"), description: form.get("description") }, duty.id);
@@ -203,9 +203,9 @@ export function SharedResponsibilities({ assistanceOnly = false }: { assistanceO
                 )}
                 {!closed && action("Cancel duty", { action: "cancel" }, duty.id)}
                 {duty.reviews.filter((review) => !review.reviewedAt).map((review) => (
-                  <div key={review.id} className="space-y-1 border-t pt-2">
+                  <div key={review.id} className="space-y-3 border-t border-[var(--color-border)] pt-4 text-sm">
                     <p className="capitalize">{review.kind} request</p><p>{review.note}</p>
-                    <div className="flex gap-2">{action(review.kind === "fairness" ? "Mark reviewed" : "Approve", { action: "review", reviewId: review.id, approve: true }, duty.id)}
+                    <div className="flex flex-wrap gap-2">{action(review.kind === "fairness" ? "Mark reviewed" : "Approve", { action: "review", reviewId: review.id, approve: true }, duty.id)}
                       {action("Decline", { action: "review", reviewId: review.id, approve: false }, duty.id)}</div>
                   </div>
                 ))}
