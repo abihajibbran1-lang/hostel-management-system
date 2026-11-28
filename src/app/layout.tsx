@@ -33,6 +33,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {role === "STUDENT" && (
             <>
               <Link href="/schedule">My Schedule</Link>
+              <Link href="/laundry">Laundry</Link>
               <Link href="/complaints">My Complaints</Link>
               <Link href="/meals/arrangements">My meal arrangements</Link>
             </>

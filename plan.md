@@ -213,7 +213,8 @@ These assignments are temporary and must be confirmed by the five-person team. M
 | Abiha | S10 | Meal reservations and collection arrangements |
 | Abiha | S11 | Meal portion logging and audit |
 | Member 4 | S13 | Lost & Found reporting |
-| Member 5 | S12, S14 | Laundry concurrency and Lost & Found verification |
+| Ishmal | S12 | Laundry reservations and concurrency |
+| Member 5 | S14 | Lost & Found verification |
 
 Ownership does not mean working in isolation. Every member should participate in integration testing, review, and understanding the complete product. Avoid making one member the sole gatekeeper for all integrations; agree on shared review and merge practices.
 
@@ -228,7 +229,7 @@ Do not convert these into assumptions without a recorded team decision. A questi
 | OQ-03 | What responsibility assignment/state transitions remain unspecified after Warden review, redistribution, withdrawal, and room transfer? | Confirm Owner-approved rules formally; decide only exact statuses and remaining-participant effects not specified in the approved workflow. Do not reopen selected rejection/non-response, material-change reacceptance, withdrawal, transfer, assistance deduplication/reassignment, concurrency, or notification-recipient rules. | Affected S04/S05 behavior |
 | OQ-04 | What eligibility evidence or authorization is required for meal reservations? | Resolved for S10. A Warden verifies the commitment outside the app and records approval by student and meal slot. The app retains the approver and time. | S10 |
 | OQ-05 | What are the fixed meal portion categories/quantities and what does the Warden verify? | Resolved for S11. Compare the observed whole servings with the recorded planned count, allowing zero observed. | S11 |
-| OQ-06 | What are laundry operating hours and how are reservable slots generated? | Preserve 60-minute slot duration and concurrency rule; clarify schedule availability. | Slot-generation details in S12 |
+| OQ-06 | What are laundry operating hours and how are reservable slots generated? | Resolved. Generate hourly slots on demand for active machines, 08:00–20:00 Karachi time, today through six days ahead. | S12 |
 | OQ-07 | Architecture mentions `Closed` in one context while PRD lifecycle lists `Pending`, `In Progress`, `Resolved`, and `Escalated`. | Use the PRD lifecycle for planning; do not add `Closed` without reconciliation. | Complaint state implementation if `Closed` is required |
 | OQ-08 | Complaint schema mentions a `title`, while PRD mandatory submission fields do not list one. | Do not make title a mandatory user input unless agreed. | Complaint form/schema detail in S06 |
 | OQ-09 | Exact API paths/contracts, schema/migration details, seed data, JWT key provisioning/rotation, CI/CD, retention, monitoring, and production hosting are not fully specified. | Resolve implementation choices when needed; document decisions and avoid presenting them as already approved. | Only affected technical tasks |

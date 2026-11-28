@@ -111,8 +111,12 @@ The automatic check runs at the first five-minute worker poll at or after one ho
 ### FR-05 — Meal Reservations and Collection Arrangements
 The system shall route meal reservations and advance collection difficulty notices directly to Kitchen Staff, while providing a read-only audit copy to the Warden[cite: 2].
 
+For S10, the Warden verifies the commitment and records approval per student and meal slot. Students can reserve one standard portion per published slot before 21:00 Asia/Karachi the previous day. A notice includes the meal date, meal type and explanation, with an optional link to the student's own matching reservation. The notice is due at least one hour before collection opens. Managers can change the collection windows. The initial windows are 08:00–09:00, 14:00–15:00 and 20:00–21:00 in Asia/Karachi. Active Kitchen Staff receive notifications. Wardens get read-only audit access for their assigned houses or designated intake.
+
 ### FR-06 — Meal Portion Management & Audit
 The system shall record fixed meal portion allocations logged by Kitchen Staff and allow the Warden to perform portion verification audits. Upon an audit failure, the system shall log a Portion Discrepancy Record[cite: 2].
+
+For S11, Kitchen Staff log positive whole standard servings for a published meal. A Warden can record one final audit per log. The observed count may be zero, and any difference from the logged count produces a permanent discrepancy. Logs and audit records preserve their original values.
 
 ### FR-07 — Hostel Complaint Submission
 The system shall allow students to submit identified complaints by requiring mandatory fields: Category (Water, Hygiene, Pests, Electricity, Facilities), Room Number, Description, and Urgency Flag[cite: 2].
@@ -139,11 +143,15 @@ If a problem recurs after resolution, the system shall create a new complaint co
 ### FR-13 — Laundry Facility Reservation
 The system shall allow students to reserve available laundry facilities by selecting a washing machine, date, and time slot. The system shall display real-time available and booked slots, prevent overlapping reservations for the same machine, and allow students to cancel their own future reservations without affecting other bookings.
 
+Laundry operates daily from 08:00 to 20:00 Asia/Karachi, with hourly starts. Students may book future slots from today through the next six calendar days. Booking and cancellation close at the slot's start. Confirmed bookings display as Ended once the slot finishes. History is retained.
+
 ### FR-14 — Lost and Found Management & Verification
 The system shall allow students to report lost or found items with mandatory details (item name, description, location, date, optional photo). The system shall display reported items in a searchable section, enable students to submit ownership claims, and allow the Warden to verify claims and mark items as `Returned` while masking student contact information from public view.
 
 ### FR-15 — Weekly Meal Menu Publishing
 The system shall allow authorized Kitchen Staff to create, edit, and publish a weekly hostel meal menu (breakfast, lunch, dinner) per day. Students shall have read-only access to view the published menu by date. System changes to the menu shall be decoupled so that edits do not alter existing meal reservations or historical portion allocations.
+
+For S09, weeks run Monday through Sunday in Asia/Karachi. Each day has one entry per meal type, and the entry may describe multiple dishes. All 21 entries are required to publish. Kitchen Staff share the editor, and the system records the creator. A saved change to a published entry appears immediately and preserves the slot's identity.
 
 ---
 

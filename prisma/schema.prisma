@@ -51,6 +51,7 @@ enum AssistanceRequestStatus {
 }
 
 model User {
+  laundryReservations LaundryReservation[]
   mealPortionLogs MealPortionLog[]
   mealPortionAudits MealPortionAudit[]
   mealPortionDiscrepancies MealPortionDiscrepancy[]
@@ -83,6 +84,57 @@ model User {
   houseAssignments HouseWarden[]
 
   @@map("users")
+}
+
+enum LaundrySlotStatus {
+  AVAILABLE   @map("Available")
+  UNAVAILABLE @map("Unavailable")
+  BOOKED      @map("Booked")
+}
+
+enum LaundryReservationStatus {
+  CONFIRMED @map("Confirmed")
+  CANCELLED @map("Cancelled")
+  COMPLETED @map("Completed")
+}
+
+model LaundryMachine {
+  id        String        @id @default(uuid()) @db.Uuid
+  name      String
+  location  String
+  isActive  Boolean       @default(true) @map("is_active")
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+  slots     LaundrySlot[]
+
+  @@map("laundry_machines")
+}
+
+model LaundrySlot {
+  id           String            @id @default(uuid()) @db.Uuid
+  machineId    String            @map("machine_id") @db.Uuid
+  startAt      DateTime          @map("start_at") @db.Timestamptz(3)
+  endAt        DateTime          @map("end_at") @db.Timestamptz(3)
+  status       LaundrySlotStatus @default(AVAILABLE)
+  machine      LaundryMachine    @relation(fields: [machineId], references: [id], onDelete: Restrict)
+  reservations LaundryReservation[]
+
+  @@unique([machineId, startAt])
+  @@map("laundry_slots")
+}
+
+model LaundryReservation {
+  id          String                   @id @default(uuid()) @db.Uuid
+  slotId      String                   @map("slot_id") @db.Uuid
+  userId      String                   @map("user_id") @db.Uuid
+  status      LaundryReservationStatus @default(CONFIRMED)
+  bookedAt    DateTime                 @default(now()) @map("booked_at") @db.Timestamptz(3)
+  cancelledAt DateTime?                @map("cancelled_at") @db.Timestamptz(3)
+  slot        LaundrySlot              @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  student     User                     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, bookedAt])
+  @@map("laundry_reservations")
 }
 
 enum WeeklyMenuStatus {
