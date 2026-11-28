@@ -1,6 +1,6 @@
 # S05 — Responsibility Reminders and Incomplete-Duty Alerts
 
-**Status:** Testing. Reminder, self-report and automatic timeout paths implemented | **Owner:** Member 2 (provisional) | **Reviewer:** Member 1 (confirm) | **Priority:** P1 | **Estimate:** 1.5–2.5 focused days (provisional)
+**Status:** Testing. Reminder, self-report and automatic timeout paths implemented | **Owner:** Ifadha | **Reviewer:** Khadija (confirm) | **Priority:** P1 | **Estimate:** 1.5–2.5 focused days (provisional)
 
 The worker calls the Schedules & Responsibilities service for due work and delivery. An assignment becomes eligible when the duty is agreed. The service skips a threshold that passed before eligibility and recovers missed eligible thresholds while the duty is still upcoming. A material deadline revision creates a new assignment reminder version. Completed, cancelled, stale, and transferred parts are excluded at delivery. A student can confirm their own non-completion after a delivered reminder. The automatic path evaluates each eligible accepted part at the first five-minute poll at or after one hour past the current deadline. A reminder for the current assignment version is required. The two confirmation paths share one staff alert per duty.
 

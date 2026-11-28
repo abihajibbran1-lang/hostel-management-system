@@ -48,7 +48,7 @@ The architecture has:
 
 The Architecture Process Evidence considered Modular Monolith, Microservices, and 3-Tier Layered Architecture. It records that Microservices add operational overhead, distributed transaction issues, network latency, and multi-database maintenance. It records that a pure Modular Monolith lacks standard tier separation. The selected 3-Tier Layered Architecture separates UI, Business Logic, and Data Access, supporting maintainability and transaction handling.
 
-See [ADR-001-architecture-style.md](ADR-001-architecture-style.md).
+See [ADR-001-architecture-style.md](Architecture_Decision_Records/ADR-001-architecture-style.md).
 
 ## 5. Major Components / Modules
 
@@ -64,28 +64,28 @@ The Business Logic Tier is divided into six approved domain modules: Auth, Laund
 
 **Boundary:** Authentication and authorization checks form the access boundary before business logic is reached. The four roles are Student, Warden, Kitchen Staff, and Manager.
 
-See [ADR-003-authentication-boundary.md](ADR-003-authentication-boundary.md).
+See [ADR-003-authentication-boundary.md](Architecture_Decision_Records/ADR-003-authentication-boundary.md).
 
 ### 5.3 Laundry Module
 **Responsibility:** Supports laundry facility reservations, availability and booked-slot checks, and cancellation of a student's own future reservation.
 
 **Boundary:** The module's reservation operation relies on atomic relational database transactions and row locking to prevent two students from reserving the same washing machine slot simultaneously.
 
-See [ADR-002-data-persistence-laundry-locking.md](ADR-002-data-persistence-laundry-locking.md).
+See [ADR-002-data-persistence-laundry-locking.md](Architecture_Decision_Records/ADR-002-data-persistence-laundry-locking.md).
 
 ### 5.4 Complaints Module
 **Responsibility:** Supports identified complaint submission, complaint review and status lifecycle management, student complaint tracking, direct escalation, and automatic escalation of unresolved complaints.
 
 **Boundary:** Students can view their own complaints only. Warden and Manager actions follow the roles and complaint workflow defined in the PRD. The 18-hour direct-escalation unlock and 24-hour automatic escalation are handled through scheduled timestamp checks.
 
-See [ADR-005-scheduled-escalation-worker.md](ADR-005-scheduled-escalation-worker.md).
+See [ADR-005-scheduled-escalation-worker.md](Architecture_Decision_Records/ADR-005-scheduled-escalation-worker.md).
 
 ### 5.5 Meals Module
 **Responsibility:** Supports meal reservations and collection arrangements, meal portion logging and Warden audit verification, and weekly meal menu creation, editing, publishing, and student read-only viewing.
 
 **Boundary:** Menu template edits must not change existing meal reservations or historical portion allocations. Immutable snapshots are saved in the Data Layer at reservation or logging time.
 
-See [ADR-004-immutable-meal-allocation-snapshots.md](ADR-004-immutable-meal-allocation-snapshots.md).
+See [ADR-004-immutable-meal-allocation-snapshots.md](Architecture_Decision_Records/ADR-004-immutable-meal-allocation-snapshots.md).
 
 ### 5.6 Schedules & Responsibilities Module
 **Responsibility:** Owns personal schedules, rooms, room-resident assignments, shared responsibilities, and responsibility assignments.
@@ -185,11 +185,11 @@ The current architecture diagram, including the six domain modules and shared ca
 
 ## 11. ADR References
 
-- [ADR-001 — Architecture Style](ADR-001-architecture-style.md)
-- [ADR-002 — Data Persistence: Laundry Reservation Locking](ADR-002-data-persistence-laundry-locking.md)
-- [ADR-003 — Authentication Boundary](ADR-003-authentication-boundary.md)
-- [ADR-004 — Immutable Meal Allocation Snapshots](ADR-004-immutable-meal-allocation-snapshots.md)
-- [ADR-005 — Scheduled Escalation Worker](ADR-005-scheduled-escalation-worker.md)
+- [ADR-001 — Architecture Style](Architecture_Decision_Records/ADR-001-architecture-style.md)
+- [ADR-002 — Data Persistence: Laundry Reservation Locking](Architecture_Decision_Records/ADR-002-data-persistence-laundry-locking.md)
+- [ADR-003 — Authentication Boundary](Architecture_Decision_Records/ADR-003-authentication-boundary.md)
+- [ADR-004 — Immutable Meal Allocation Snapshots](Architecture_Decision_Records/ADR-004-immutable-meal-allocation-snapshots.md)
+- [ADR-005 — Scheduled Escalation Worker](Architecture_Decision_Records/ADR-005-scheduled-escalation-worker.md)
 
 
 ## 12. Approved Technology Stack and Implementation Approach
@@ -374,15 +374,17 @@ Accounts referenced by historical records are deactivated rather than physically
 - `id` UUID primary key
 - `submitted_by` FK to `users.id`
 - `original_complaint_id` nullable self-reference to `complaints.id` for linked follow-up/recurring complaints
-- `title`, `description`, `category`
-- `status` (Pending, In Progress, Resolved, Escalated, Closed as applicable to PRD workflow)
+- `disagreement_reason` nullable text for an outcome-disagreement follow-up
+- `description`, `category`, `room_number`, `urgency_flag`; no complaint title field (approved S06 decision)
+- `submitted_house_id` nullable FK to the verified house at submission; unassigned cases use designated intake (approved S07 scope)
+- `status` (Pending, In Progress, Resolved, Escalated); no Closed complaint state (approved S06 decision)
 - `assigned_manager_id` nullable FK to `users.id`
 - `submitted_at` timestamp
-- `last_warden_action_at` nullable timestamp, if used by the approved inactivity rule
+- Latest Warden action time is derived from `complaint_status_history`; the implementation does not persist a separate `last_warden_action_at` column
 - `manual_escalation_eligible_at` nullable timestamp
 - `manual_escalation_requested_at` nullable timestamp
 - `auto_escalated_at` nullable timestamp
-- `resolved_at` nullable timestamp
+- Resolution time and outcome are retained in `complaint_status_history.changed_at` and `reason`
 - `created_at`, `updated_at` timestamps
 
 **`complaint_status_history`**
@@ -644,9 +646,9 @@ flowchart TB
 
 ## 19. ADR References
 
-- [ADR-001 — Architecture Style](ADR-001-architecture-style.md)
-- [ADR-002 — Data Persistence: Laundry Reservation Locking](ADR-002-data-persistence-laundry-locking.md)
-- [ADR-003 — Authentication Boundary](ADR-003-authentication-boundary.md)
-- [ADR-004 — Immutable Meal Allocation Snapshots](ADR-004-immutable-meal-allocation-snapshots.md)
-- [ADR-005 — Scheduled Escalation Worker](ADR-005-scheduled-escalation-worker.md)
+- [ADR-001 — Architecture Style](Architecture_Decision_Records/ADR-001-architecture-style.md)
+- [ADR-002 — Data Persistence: Laundry Reservation Locking](Architecture_Decision_Records/ADR-002-data-persistence-laundry-locking.md)
+- [ADR-003 — Authentication Boundary](Architecture_Decision_Records/ADR-003-authentication-boundary.md)
+- [ADR-004 — Immutable Meal Allocation Snapshots](Architecture_Decision_Records/ADR-004-immutable-meal-allocation-snapshots.md)
+- [ADR-005 — Scheduled Escalation Worker](Architecture_Decision_Records/ADR-005-scheduled-escalation-worker.md)
 

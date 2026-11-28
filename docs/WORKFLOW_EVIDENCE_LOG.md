@@ -1,5 +1,13 @@
 # Workflow Evidence Log
 
+## Documentation reconciliation — 28 November 2026
+
+The team confirmed implementation and self-testing ownership: Khadija S00–S02; Ifadha S03–S05; Reema S06–S07; Abiha S08–S11; Ishmal S12–S14. The contribution log is ordered by slice and the testing summary covers all fifteen slices. Historical checkpoints below retain their original context; later entries supersede earlier pending items, including the S09–S11 snapshot regression subsequently passed in S11.
+
+All fifteen implementations are on main. README setup, plan/register, affected specification owner fields and the specification guide were reconciled. The PRD scope summary includes its existing FR-13/14/15 features. The architecture complaint schema reflects recorded S06/S07 decisions: no title or Closed complaint state, submission-house scope, and history-based action/outcome data.
+
+This cleanup changes documentation only and claims no new application test results. Shared-environment, Storage, concurrency, NFR and independent acceptance gaps remain in [test.md](test.md). Historical PR creation/review statements below describe those checkpoints; they do not establish current PR status.
+
 ## S11 HTL implementation — 28 November 2026
 
 Abiha approved whole standard servings, exact-count auditing including zero observed, one final audit with safe retries, deferred corrections, and hostel-wide Warden access. The additive Meals migration records final audits including passes, while failed audits write a separate discrepancy in the same transaction.

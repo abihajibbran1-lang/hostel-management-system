@@ -1,11 +1,11 @@
 # Hostel Management System — Implementation Plan
 
-**Document status:** Draft for team review  
+**Document status:** Implementation and acceptance tracking
 **Planning horizon:** 12 days  
 **Target:** Complete feature implementation by the end of Day 9, preferably by Day 7–8; reserve Days 10–12 for stabilization, testing, documentation, and demonstration preparation.  
-**Team:** Five members, temporarily identified as Member 1–5  
+**Team:** Khadija, Ifadha, Reema, Abiha and Ishmal
 **Source of truth:** `Final_PRD.md`, `architecture.md`, `AGENTS.md`, and the five accepted ADRs.  
-**Last planning update:** 21 November 2026
+**Last planning update:** 28 November 2026
 
 ---
 
@@ -77,23 +77,13 @@ Each detailed slice specification will be created before that slice is started. 
 11. **Open questions and risks:** Unresolved details, decision owner, and whether the question blocks the slice.
 12. **Definition of done:** Code reviewed, tests passing, integrated, documentation/evidence updated, and acceptance decision recorded.
 
-### 4.1 Are all slice details already established?
+### 4.1 Current specification baseline
 
-**No.** The team has established a preliminary slice breakdown, broad scope, requirement mapping, logical dependencies, provisional ownership, and a draft schedule. That is enough to organize planning, but it is not yet a complete implementation specification for every slice.
+All fifteen detailed slice specifications are present in `docs/slices/`, and S00-S14 implementation is on main. The register tracks current review status; implementation does not by itself establish acceptance. Keep open operational decisions and unverified criteria visible in the specifications and [testing summary](docs/test.md).
 
-The detailed acceptance criteria, exact task breakdown, test cases, interface contracts, and slice-specific edge cases still need to be written and reviewed. We will not invent unresolved business rules merely to make a slice look complete.
+### 4.2 Specification changes
 
-### 4.2 When will detailed slice specifications be created?
-
-**Before implementation begins on the relevant slices.** The recommended sequence is:
-
-- First, review and approve this plan and its slice boundaries.
-- Next, prepare detailed specifications for the first implementation wave (S00 and S01), then the next dependent wave.
-- Before each later wave starts, prepare and review the detailed specifications for those slices.
-- Keep the detailed specifications in `docs/slices/` (one file per slice, such as `S01-authentication-rbac.md`) and link them from this plan.
-- Do not start a slice whose required business rule is unresolved. Other independent slices may continue.
-
-For a 12-day project, the team should not wait until all coding is underway to write acceptance criteria. At minimum, the next one or two days of work should have reviewed slice specifications ready before implementation starts.
+Review changes to scope, business rules and shared contracts before implementing them. Record approved decisions and update the affected slice specification, PRD/architecture where applicable, register and evidence logs.
 
 ## 5. Slice Register
 
@@ -134,7 +124,7 @@ Provide the shared in-app notification capability: creation, retrieval, read sta
 Allow a student to create, view, and update their own daily schedule. Enforce privacy so other students cannot read the student's personal schedule. Reminder behavior is covered by the relevant notification/worker slices.
 
 #### S04 — Shared Responsibility Coordination and Warden Assistance
-Allow roommates to coordinate agreed shared responsibilities under the Owner-approved S04 workflow, including acceptance, completion, and Request Warden Assistance. S04 remains Planned with its implementation gate CLOSED; implementation is conditional on foundational room/resident capability, S00/S01/S02 readiness, formal decisions, and recorded approval. Preserve the private personal-schedule boundary and pending PRD NFR-01 reconciliation.
+Allow roommates to coordinate agreed shared responsibilities under the Owner-approved S04 workflow, including acceptance, completion, and Request Warden Assistance. The shared-duty workflow and room/resident foundation are implemented and locally tested. Live initial records, browser acceptance, concurrency evidence and reviewer acceptance remain pending. Preserve the private personal-schedule boundary.
 
 #### S05 — Responsibility Reminders and Incomplete-Duty Alerts
 Deliver responsibility reminders 24 hours and 1 hour before deadlines through the shared worker. S03 owns the 30-minute activity reminder. For FR-04, evaluate each current accepted part at the first five-minute poll at or after the deadline plus one hour. Require a delivered reminder for that assignment version and recheck state and residency before writing. Deduplicate the staff alert per duty across manual and automatic confirmations.
@@ -200,23 +190,19 @@ flowchart TD
 
 Parallel work is encouraged once shared prerequisites and service interfaces are stable. Agree on interfaces before multiple members build against the same module boundary. Integrate continuously rather than waiting until the end.
 
-## 7. Provisional Ownership
+## 7. Confirmed Work Distribution
 
-These assignments are temporary and must be confirmed by the five-person team. Member labels are placeholders.
+The team confirmed this allocation on 28 November 2026. Each member implemented and tested their own slices.
 
-| Team member | Proposed primary slices | Coordination focus |
+| Member | Slices | Responsibility |
 |---|---|---|
-| Member 1 | S00, S01 | Foundation, authentication, cross-module access consistency |
-| Ifadha Hussain (Member 2) | S03, S04, S05 | Schedules and notification/worker integration; S04 Owner: Ifadha Hussain (Member 2); S04 Reviewer: Abiha; Final S04 approval authority: Ifadha Hussain (S04 Owner) |
-| Member 3 | S06, S07, S08 | Complaint lifecycle and escalation |
-| Abiha | S09 | Weekly meal menu publishing |
-| Abiha | S10 | Meal reservations and collection arrangements |
-| Abiha | S11 | Meal portion logging and audit |
-| Ishmal | S13 | Lost & Found reporting |
-| Ishmal | S12 | Laundry reservations and concurrency |
-| Ishmal | S14 | Lost & Found verification |
+| Khadija | S00-S02 | Foundation, authentication/RBAC and notifications |
+| Ifadha | S03-S05 | Personal schedules, shared responsibilities and reminders |
+| Reema | S06-S07 | Student complaint submission/tracking and Warden management |
+| Abiha | S08-S11 | Escalation, weekly menus, meal arrangements and portion audits |
+| Ishmal | S12-S14 | Laundry, Lost & Found reporting/search and claims/handover |
 
-Ownership does not mean working in isolation. Every member should participate in integration testing, review, and understanding the complete product. Avoid making one member the sole gatekeeper for all integrations; agree on shared review and merge practices.
+Abiha is the project/Slice Coordinator. See the ordered [contribution log](docs/GROUP_CONTRIBUTION_LOG.md) for each slice and [testing summary](docs/test.md) for results attributed to each tester. Independent review is separate from self-testing; requested reviewers and pending acceptance remain in the register/specifications.
 
 ## 8. Open Questions, Decisions, and Blockers
 
@@ -230,8 +216,8 @@ Do not convert these into assumptions without a recorded team decision. A questi
 | OQ-04 | What eligibility evidence or authorization is required for meal reservations? | Resolved for S10. A Warden verifies the commitment outside the app and records approval by student and meal slot. The app retains the approver and time. | S10 |
 | OQ-05 | What are the fixed meal portion categories/quantities and what does the Warden verify? | Resolved for S11. Compare the observed whole servings with the recorded planned count, allowing zero observed. | S11 |
 | OQ-06 | What are laundry operating hours and how are reservable slots generated? | Resolved. Generate hourly slots on demand for active machines, 08:00–20:00 Karachi time, today through six days ahead. | S12 |
-| OQ-07 | Architecture mentions `Closed` in one context while PRD lifecycle lists `Pending`, `In Progress`, `Resolved`, and `Escalated`. | Use the PRD lifecycle for planning; do not add `Closed` without reconciliation. | Complaint state implementation if `Closed` is required |
-| OQ-08 | Complaint schema mentions a `title`, while PRD mandatory submission fields do not list one. | Do not make title a mandatory user input unless agreed. | Complaint form/schema detail in S06 |
+| OQ-07 | Architecture mentions `Closed` in one context while PRD lifecycle lists `Pending`, `In Progress`, `Resolved`, and `Escalated`. | Resolved by the recorded S06 human decision: use Pending, In Progress, Resolved and Escalated; omit Closed. Architecture schema aligned during documentation cleanup. | Resolved; see S06 evidence |
+| OQ-08 | Complaint schema mentions a `title`, while PRD mandatory submission fields do not list one. | Resolved by the recorded S06 decision: omit the complaint title field. | Resolved; see S06 evidence |
 | OQ-09 | Exact API paths/contracts, schema/migration details, seed data, JWT key provisioning/rotation, CI/CD, retention, monitoring, and production hosting are not fully specified. | Resolve implementation choices when needed; document decisions and avoid presenting them as already approved. | Only affected technical tasks |
 | OQ-12 | Lost & Found event dates, search and corrections | Resolved. Karachi dates through today, item-name and description search, type/date/location filters, and Open/Claimed/Returned visibility. Corrections and deletion deferred. | S13 text reporting and search |
 | OQ-13 | Lost & Found claim eligibility, review scope and final states | Resolved. Open Found reports accept one claim per Student other than the reporter. The designated Warden verifies evidence, selects at most one claimant and records handover. | S14 |
@@ -270,11 +256,13 @@ This is a capacity-aware starting proposal, not a guarantee. Adjust it after the
 
 **Scheduling rule:** Do not use Days 10–12 as planned feature-development days. They are reserved for stabilization and delivery. If a P1 slice is at risk, raise it early and agree on a recovery plan; do not silently remove it from scope.
 
-### 9.1 Current execution status — 21 November 2026
+### 9.1 Current execution status - 28 November 2026
 
-**S03 Personal Schedule Management — Testing checkpoint.** The implementation and local verification are recorded; S03 is not complete or accepted. The local checks passed: 86 tests, typecheck, lint, build, Prisma schema validation with a placeholder database URL, and `git diff --check`. No migration was applied and no PostgreSQL integration or browser end-to-end verification was performed. NFR-02 response-time measurement, the S02/S05 reminder-interface agreement, and assigned reviewer/coordinator review and acceptance remain outstanding. The agreed `Asia/Karachi` timezone, allowed overlapping activities, deferred recurrence behavior, and reminder-delivery boundary are recorded in the S03 specification and workflow evidence log.
+S00-S14 implementation is present on main. The latest recorded application checkpoint passed 187 tests, lint, typecheck, build and Prisma validation; all sixteen migrations applied in the local S14 smoke environment. These are historical results, not a fresh documentation-cleanup test run.
 
-This checkpoint records actual execution without changing the proposed slice dependencies, order, or 12-day schedule above.
+Local browser/database coverage and remaining verification vary by slice; see [docs/test.md](docs/test.md). Shared Supabase acceptance, live Storage checks, earlier-slice browser/worker and concurrency checks, NFR measurements and independent reviewer/Coordinator acceptance remain open. Do not mark slices Complete based only on merged code or self-testing.
+
+The original 12-day schedule above is the planning baseline, not evidence of actual completion dates.
 
 ## 10. Definition of Ready (Before a Slice Starts)
 
@@ -363,13 +351,14 @@ The repository owner must invite the other team members and assign appropriate G
 | v0.1 | 15 Nov 2026 | Initial planning draft: product scope, slice register, dependencies, provisional ownership, 12-day schedule, validation gates, and open decisions. Recorded 18-hour Warden inactivity interpretation as pending team discussion. |
 | v0.2 | 21 Nov 2026 | Recorded S03 implementation and local verification checkpoint. S03 is in Testing, not Complete. The local checks passed; PostgreSQL integration, browser end-to-end testing, NFR-02 measurement, S02/S05 reminder-interface agreement, and reviewer/coordinator acceptance remain pending. |
 | v0.3 | 21 Nov 2026 | Added a current execution-status checkpoint for S03 and updated the planning timestamp. Preserved the existing project scope, dependencies, and sequencing; S03 remains in Testing pending integration, performance measurement, and review/acceptance. |
+| v0.4 | 28 Nov 2026 | Confirmed named ownership/self-testing for S00-S14; updated execution status and remaining acceptance work; linked consolidated contribution and testing evidence. |
 
 ---
 
 ## Immediate Next Actions
 
-1. Team reviews and confirms the slice register, priorities, ownership, and schedule.
-2. Verify the recorded S08 18-hour inactivity and 24-hour escalation rules during the local worker demonstration.
-3. Prepare detailed slice specifications for S00 and S01, including preconditions, task breakdown, acceptance criteria, tests, and evidence requirements.
-4. Create the README and workflow/contribution log skeletons in the repository.
-5. Start implementation only when S00/S01 meet the Definition of Ready.
+1. Complete the outstanding shared-environment, browser/worker and concurrency checks listed in `docs/test.md`.
+2. Verify the live Lost & Found private bucket, signed-link expiry and provider cleanup.
+3. Measure the PRD performance/usability/availability targets with appropriate evidence.
+4. Obtain independent review and Coordinator acceptance; update completion status only when the gates are satisfied.
+5. Keep ownership, contribution and testing records synchronized as follow-up work is completed.

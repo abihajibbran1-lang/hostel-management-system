@@ -22,6 +22,9 @@ The system covers:
 - Fixed meal-portion allocation logging and warden audit verification[cite: 2].
 - Identified hostel complaint submission, review, status management, tracking, and escalation[cite: 2].
 - Separate new complaints for problems that recur after an earlier complaint is resolved, linked via parent audit IDs[cite: 2].
+- Laundry availability, reservations and cancellation of own future bookings (FR-13).
+- Lost & Found reporting, search, private claims and Warden-mediated handover (FR-14).
+- Weekly meal menu publishing and Student read-only viewing (FR-15).
 
 The system supports people responsible for hostel operations; it does not replace their human responsibilities[cite: 2].
 

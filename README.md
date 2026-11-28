@@ -6,15 +6,27 @@ The project uses the approved three-tier architecture:
 - Business Logic: six domain-module locations under `src/business/modules/`, plus the shared notification and worker locations.
 - Data: Prisma/database access, module repositories, and storage boundaries under `src/data/`.
 
-S00 establishes structure and shared conventions only. Authentication, authorization, domain workflows, notifications, and domain worker jobs are implemented by their owning slices.
+Implementation for S00-S14 is present on main: authentication, notifications, private schedules, shared responsibilities, complaints and escalation, weekly menus and meal arrangements/audits, laundry reservations, and Lost & Found reports/claims. Local test results and outstanding acceptance work are recorded in [docs/test.md](docs/test.md).
+
+## Documentation and work distribution
+
+| Member | Implementation and self-testing |
+|---|---|
+| Khadija | S00-S02: foundation, authentication/RBAC, notifications |
+| Ifadha | S03-S05: schedules, shared responsibilities, reminders |
+| Reema | S06-S07: Student and Warden complaints |
+| Abiha | S08-S11: escalation, menus, meal arrangements and audits |
+| Ishmal | S12-S14: laundry and Lost & Found |
+
+See the ordered [contribution log](docs/GROUP_CONTRIBUTION_LOG.md), [slice register](SLICE_REGISTER.md), [implementation plan](plan.md), [validated PRD](Final_PRD.md), [architecture](architecture.md), [slice specifications](docs/slices/README.md), and [workflow evidence](docs/WORKFLOW_EVIDENCE_LOG.md). Independent review and acceptance are tracked separately from self-testing.
 
 ## Prerequisites
 
 - Node.js 22.18 or later
 - npm 10 or later
-- PostgreSQL/Supabase credentials only when database-backed slices are introduced
+- PostgreSQL database credentials for the implemented workflows; Supabase Storage credentials for Lost & Found photos
 
-The exact package versions are pinned in `package.json`; installation creates the lockfile used for reproducible builds.
+The exact package versions are pinned in `package.json`; the checked-in `package-lock.json` supports reproducible installs with `npm ci`.
 
 ## Local setup
 
@@ -23,7 +35,7 @@ The exact package versions are pinned in `package.json`; installation creates th
 3. Install dependencies:
 
    ```bash
-   npm install
+   npm ci
    ```
 
 4. Generate the Prisma client and apply the checked-in migrations to an empty development database:
@@ -44,7 +56,13 @@ The exact package versions are pinned in `package.json`; installation creates th
    without a recorded submission house. An assigned Warden verifies the initial
    memberships there; a Manager can correct a placement by transferring the student.
 
-6. Open **Shared Responsibilities** after signing in. Students with a verified room can propose
+6. Configure feature routing in `.env` using active account UUIDs: `COMPLAINT_ESCALATION_MANAGER_ID`,
+   `MEAL_INTAKE_WARDEN_ID`, and `LOST_FOUND_WARDEN_ID`. Complaint intake uses the Warden set above.
+   For optional Lost & Found photos, configure `SUPABASE_URL`, `SUPABASE_STORAGE_SERVICE_ROLE_KEY`,
+   and `SUPABASE_LOST_FOUND_BUCKET` for a private bucket; keep the service role key server-side.
+   Laundry requires active machines; `scripts/seed-laundry-demo.mjs` is available for synthetic local setup.
+
+7. Open **Shared Responsibilities** after signing in. Students with a verified room can propose
    duties. Wardens distribute duties to verified residents. Students accept their own assignments
    and may request Warden assistance. The Warden Assistance page is a read-only queue.
 
@@ -83,8 +101,8 @@ npm test
 npm run build
 ```
 
-The validation test verifies the common Zod request-validation helper. Endpoint paths and domain request/response schemas are deliberately left to the owning slices. Shared API responses currently follow `{ "data": ... }` for success and `{ "error": { "code", "message", "details?" } }` for failures; this is a proposed cross-cutting convention pending team review.
+The tracked suite covers validation, authentication, authorization and domain contracts/services/repositories/routes/views. Shared API responses follow `{ "data": ... }` for success and `{ "error": { "code", "message", "details?" } }` for failures. Run typecheck and build sequentially because build regenerates `.next/types`. See [testing evidence and limitations](docs/test.md) for database/browser coverage.
 
 ## Environment and secrets
 
-`.env.example` contains placeholders only. Do not commit `.env`, real connection strings, JWTs, passwords, or tokens. S01 owns final JWT configuration variable names and secret-management integration.
+`.env.example` contains placeholders only. Do not commit `.env`, real connection strings, JWTs, passwords, or tokens. `JWT_SECRET` is required and must contain at least 32 UTF-8 bytes. Private secret provisioning and rotation remain operational decisions.

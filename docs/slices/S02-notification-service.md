@@ -1,6 +1,6 @@
 # S02 — Shared Notification Service and Inbox
 
-**Status:** In Progress | **Provisional owner:** Khadija Tul Kubra | **Reviewer:** abihajibbran1-lang | **Priority:** P1 | **Estimate:** Not yet recorded
+**Status:** Testing — implementation and consuming-slice checks recorded; independent acceptance pending | **Owner:** Khadija Tul Kubra | **Reviewer:** abihajibbran1-lang | **Priority:** P1 | **Estimate:** Not yet recorded
 
 ## 1. Goal and traceability
 

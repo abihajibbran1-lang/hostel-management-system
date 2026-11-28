@@ -1,8 +1,8 @@
 # Slice Register — Hostel Management System
 
-**Document status:** Initial planning baseline  
+**Document status:** Implementation and acceptance tracking
 **Register owner / Slice Coordinator:** Abiha (team coordinator)  
-**Team labels:** Member 1–5 (replace with actual names after the team confirms assignments)  
+**Team:** Khadija, Ifadha, Reema, Abiha and Ishmal
 **Last updated:** 28 November 2026
 
 ## 1. Purpose
@@ -37,27 +37,27 @@ Detailed slice specifications are separate files under `docs/slices/`. A row in 
 | Blocked | Work cannot proceed; blocker and owner are recorded. |
 | Deferred | Team explicitly moved the slice out of the current implementation window; reason and approval are recorded. |
 
-**Initial status for every slice: Planned.** Status must be updated here when it changes.
+S00–S14 implementation is present on main. Testing status records pending acceptance; merged code and self-testing alone do not satisfy the Complete gate.
 
 ## 4. Slice inventory
 
-The owners below are the **provisional allocation** from the project plan. Confirm names, capacity, and reviewers with the team before implementation. Reviewer assignments are proposed to provide cross-review; they are not permanent authority.
+The team confirmed ownership and self-testing on 28 November 2026: Khadija S00–S02, Ifadha S03–S05, Reema S06–S07, Abiha S08–S11, and Ishmal S12–S14. Each member tested their own slices. See the ordered [contribution log](docs/GROUP_CONTRIBUTION_LOG.md) and [testing summary](docs/test.md). Reviewer assignments remain proposed/requested; they do not record completed independent review.
 
-| ID | Slice | Main scope | Requirement traceability (planning level) | Dependencies | Proposed owner | Proposed reviewer | Priority | Status |
+| ID | Slice | Main scope | Requirement traceability (planning level) | Dependencies | Confirmed owner / tester | Proposed / requested reviewer | Priority | Status |
 |---|---|---|---|---|---|---|---|---|
-| S00 | Project Foundation | Repository/application foundation, shared conventions, local setup, baseline integration and developer documentation | Architecture baseline; project-wide NFRs and constraints | None | Khadija Tul Kubra | abihajibbran1-lang | P0 | Testing |
-| S01 | Authentication and RBAC | Sign-in/authentication boundary, role enforcement, authenticated identity and ownership checks | NFR-01; BR-01, BR-04; CON-02; architecture auth/security decisions; ADR-003 | S00 | Member 1 | Member 3 | P0 | Testing (implementation present; formal approval record and browser verification pending) |
-| S02 | Shared Notification Service and Inbox | Shared in-app notification capability and notification inbox/dispatch boundary used by modules | FR-03, FR-04, FR-05; FR-02 assistance notification; FR-10/FR-11 escalation notifications where specified; architecture shared capability and worker decisions | S00, S01 | Khadija Tul Kubra | abihajibbran1-lang | P1 | In Progress |
-| S03 | Personal Schedule Management | Student create/view/update own private daily schedule; Karachi-local day filtering; private activity-reminder integration; overlapping activities allowed; recurrence deferred | FR-01, FR-03 integration; NFR-01, NFR-02; BR-04 | S01, S02; activity reminder worker integration awaits live verification for AC-S03-08 | Member 2 | Member 4 | P1 | Testing |
-| S04 | Shared Responsibility Coordination and Warden Assistance | Record and coordinate roommate-agreed responsibilities; request Warden assistance | FR-02; NFR-01; BR-08; relevant PRD workflow and acceptance criteria | S01, S02, room/resident foundation; real initial record verification and reviewer acceptance pending | Ifadha Hussain | Abiha | P1 | Testing |
-| S05 | Responsibility Reminders and Incomplete-Duty Alerts | Scheduled reminders and one staff alert per duty after a delivered reminder and confirmed non-completion | FR-03, FR-04; BR-08; architecture worker rules; ADR-005 | S02, S04; S00 worker foundation | Member 2 | Member 5 | P1 | Testing |
-| S06 | Complaint Submission and Student Tracking | Identified complaint creation and student access to own complaint tracking | FR-07, FR-09; BR-01, BR-04; NFR-01, NFR-02, NFR-03 | S01 | Member 3 | Member 4 | P0 | Testing |
-| S07 | Warden Complaint Management | House-scoped Warden review, unassigned intake, priority correction and complaint lifecycle management | FR-08; BR-06; relevant complaint states and PRD workflows | S01, S06, verified room and Warden house assignments | Member 3 | Member 5 | P0 | Testing |
+| S00 | Project Foundation | Repository/application foundation, shared conventions, local setup, baseline integration and developer documentation | Architecture baseline; project-wide NFRs and constraints | None | Khadija | abihajibbran1-lang | P0 | Testing |
+| S01 | Authentication and RBAC | Sign-in/authentication boundary, role enforcement, authenticated identity and ownership checks | NFR-01; BR-01, BR-04; CON-02; architecture auth/security decisions; ADR-003 | S00 | Khadija | Reema | P0 | Testing |
+| S02 | Shared Notification Service and Inbox | Shared in-app notification capability and notification inbox/dispatch boundary used by modules | FR-03, FR-04, FR-05; FR-02 assistance notification; FR-10/FR-11 escalation notifications where specified; architecture shared capability and worker decisions | S00, S01 | Khadija | abihajibbran1-lang | P1 | Testing |
+| S03 | Personal Schedule Management | Student create/view/update own private daily schedule; Karachi-local day filtering; private activity-reminder integration; overlapping activities allowed; recurrence deferred | FR-01, FR-03 integration; NFR-01, NFR-02; BR-04 | S01, S02; activity reminder worker integration awaits live verification for AC-S03-08 | Ifadha | Abiha | P1 | Testing |
+| S04 | Shared Responsibility Coordination and Warden Assistance | Record and coordinate roommate-agreed responsibilities; request Warden assistance | FR-02; NFR-01; BR-08; relevant PRD workflow and acceptance criteria | S01, S02, room/resident foundation; real initial record verification and reviewer acceptance pending | Ifadha | Abiha | P1 | Testing |
+| S05 | Responsibility Reminders and Incomplete-Duty Alerts | Scheduled reminders and one staff alert per duty after a delivered reminder and confirmed non-completion | FR-03, FR-04; BR-08; architecture worker rules; ADR-005 | S02, S04; S00 worker foundation | Ifadha | Ishmal | P1 | Testing |
+| S06 | Complaint Submission and Student Tracking | Identified complaint creation and student access to own complaint tracking | FR-07, FR-09; BR-01, BR-04; NFR-01, NFR-02, NFR-03 | S01 | Reema | Abiha | P0 | Testing |
+| S07 | Warden Complaint Management | House-scoped Warden review, unassigned intake, priority correction and complaint lifecycle management | FR-08; BR-06; relevant complaint states and PRD workflows | S01, S06, verified room and Warden house assignments | Reema | Ishmal | P0 | Testing |
 | S08 | Complaint Escalation and Linked Complaints | Student direct escalation, automatic escalation, linked complaints and assigned Manager queue | FR-10, FR-11, FR-12; BR-02, BR-03, BR-05, BR-07; CON-01; ADR-005 | S01, S02, S06, S07; worker foundation | Abiha | abihajibbran1-lang (requested) | P0 | Testing |
 | S09 | Weekly Meal Menu Publishing | Kitchen Staff create/edit/publish weekly breakfast/lunch/dinner menu; student read-only view | FR-15; BR-12; NFR-01; ADR-004 | S00, S01; final history regression depends on S10/S11 | Abiha | abihajibbran1-lang (requested) | P1 | Testing |
 | S10 | Meal Reservations and Collection Arrangements | Approved meal reservations, immutable tickets, advance notices, configurable collection hours and Warden audit copies | FR-05; AC-FR-05-01; FR-15; BR-12; NFR-01; ADR-004 | S01, S02, S09, verified room assignments or designated intake | Abiha | abihajibbran1-lang (requested) | P1 | Testing |
 | S11 | Meal Portion Logging and Audit | Fixed portion allocation logging, Warden verification, discrepancy record | FR-06; AC-FR-06-02; BR-09, BR-12; NFR-01; ADR-004 | S01, S09, S10 | Abiha | abihajibbran1-lang (requested) | P1 | Testing |
-| S12 | Laundry Reservations | Available machine slots, 60-minute reservations, cancellation and atomic prevention of duplicate slot booking | FR-13; BR-10; NFR-01; ADR-002 | S00, S01 | Ishmal | abihajibbran1-lang (requested) | P0 | Under Review |
+| S12 | Laundry Reservations | Available machine slots, 60-minute reservations, cancellation and atomic prevention of duplicate slot booking | FR-13; BR-10; NFR-01; ADR-002 | S00, S01 | Ishmal | abihajibbran1-lang (requested) | P0 | Testing |
 | S13 | Lost & Found Reporting and Searching | Student lost/found item reports, searchable listings and private image storage handling | FR-14; BR-11; NFR-01; architecture storage constraints | S00, S01; live Supabase Storage for photo acceptance | Ishmal | abihajibbran1-lang | P1 | Testing |
 | S14 | Lost & Found Claims and Verification | Private ownership claims, designated Warden verification and Returned handover | FR-14; BR-11; NFR-01; ADR-003 | S01, S13 | Ishmal | abihajibbran1-lang | P1 | Testing |
 
@@ -68,7 +68,7 @@ The owners below are the **provisional allocation** from the project plan. Confi
 - The Background Worker is supporting infrastructure, not a domain module.
 - The six domain modules remain those identified by the architecture: Auth, Laundry, Complaints, Meals, Schedules & Responsibilities, and Lost & Found.
 - Do not add a new RBAC role for Roommate. The PRD describes Roommate as a coordination actor; the architecture identifies four RBAC roles: Student, Warden, Kitchen Staff, and Manager.
-- The PRD/architecture conflict between complaint lifecycle terminology and the architecture's `Closed` representation must be recorded and referred for a team decision; do not invent or silently substitute a state.
+- The recorded S06 decision omits complaint title and Closed status. The architecture schema reflects that decision; Lost & Found retains its separate Closed status.
 
 ## 5. Dependency overview
 
@@ -92,7 +92,7 @@ More precisely:
 - S00 → S01 → S02
 - S01 → S03
 - S01 + S02 → S04
-- Foundational Schedules & Responsibilities room/resident capability → S04 (required before actual S04 start; readiness remains unverified)
+- Foundational Schedules & Responsibilities room/resident capability → S04 (implemented; live initial records and verification remain pending)
 - S04 + S02 + worker foundation → S05
 - S01 → S06 → S07 → S08 (S08 also depends on notification and worker capabilities)
 - S01 → S09 → S10 → S11 (S10 also uses S02)
@@ -123,8 +123,8 @@ Do not convert these into implementation assumptions without a recorded team dec
 | OQ-04 | Meal reservation eligibility and acceptable proof for university commitments | S10 | Resolved. A Warden verifies the commitment outside the app and records approval for the student and meal slot. |
 | OQ-05 | Exact fixed meal portion categories/quantities | S11 | Resolved. Kitchen Staff logs positive whole standard servings for a published meal. The Warden compares the observed count with the stored allocation; zero observed is valid. |
 | OQ-06 | Laundry operating hours and slot-generation policy | S12 | Resolved. Generate aligned hourly slots on demand, 08:00–20:00 Asia/Karachi, today through six days ahead. |
-| OQ-07 | Complaint lifecycle naming conflict (`Resolved`/`Escalated` in PRD versus `Closed` in architecture schema) | S06–S08 | Record exact source statements and obtain a team decision before implementing the conflicting state mapping. |
-| OQ-08 | Complaint title field mismatch between architecture schema and PRD mandatory submission fields | S06 | Do not make title mandatory unless the team confirms the requirement. |
+| OQ-07 | Complaint lifecycle naming conflict (`Resolved`/`Escalated` in PRD versus `Closed` in architecture schema) | S06–S08 | Resolved by the recorded S06 decision: Pending, In Progress, Resolved and Escalated only. Architecture schema aligned during documentation cleanup. |
+| OQ-08 | Complaint title field mismatch between architecture schema and PRD mandatory submission fields | S06 | Resolved by the recorded S06 decision: omit the complaint title field. |
 | OQ-09 | Exact API paths and request/response contracts | Relevant slices | Define in detailed specs/API contracts and review across affected owners. |
 | OQ-10 | Production hosting and operational monitoring for persistent worker | S00/S05/S08 | Local worker execution is in scope; production hosting remains undecided. |
 | OQ-11 | Data retention/cleanup policy and JWT secret provisioning/rotation | S00/S01 and affected modules | Record implementation/security decision; do not invent retention periods or secrets. |
@@ -168,8 +168,11 @@ A slice may move to **Complete** only when:
 | 28 Nov 2026 | S12 laundry policies approved under HTL. Local acceptance checks passed. Estimate, shared environment verification and independent review remain pending. | Ishmal |
 | 28 Nov 2026 | S13 reporting and search policies approved under HTL. Estimate, live Storage acceptance and independent review pending. | Ishmal |
 | 28 Nov 2026 | S14 claim rules and Warden scope approved under HTL. Implementation moved to Testing. Estimate and formal acceptance pending. | Ishmal |
+| 28 Nov 2026 | Confirmed all S00–S14 owners/testers, synchronized Testing status with implementation evidence, and aligned resolved complaint decisions. No completion sign-off implied. | Coordinator documentation cleanup |
 
 ## 10. Specification drafting update — 15 Nov 2026
+
+Historical checkpoint; current implementation and acceptance status is in Section 4.
 
 - S00 detailed specification drafted as `docs/slices/S00-project-foundation.md`; status changed to **Specification Draft**.
 - S01 detailed specification drafted as `docs/slices/S01-authentication-rbac.md`; status changed to **Specification Draft**.

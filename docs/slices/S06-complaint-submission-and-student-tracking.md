@@ -1,6 +1,6 @@
 # S06 — Complaint Submission and Student Tracking
 
-**Status:** Testing; implementation and local verification recorded; integration, NFR evidence and acceptance pending | **Owner:** Member 3 (provisional) | **Reviewer:** Member 4 (confirm) | **Priority:** P0 | **Estimate:** 1.5–2 focused days (provisional)
+**Status:** Testing; implementation and local verification recorded; integration, NFR evidence and acceptance pending | **Owner:** Reema | **Reviewer:** Abiha (confirm) | **Priority:** P0 | **Estimate:** 1.5–2 focused days (provisional)
 
 ## Goal and traceability
 Implement **FR-07** identified complaint creation and **FR-09** student-only live status/outcome tracking; **BR-01** prohibits anonymous complaints, **BR-04/NFR-01** require single-owner privacy, and **NFR-02** targets complaint tracking response within 2.0 seconds under standard operation. **NFR-03** targets at least 90% first-time valid complaint completion within 3 minutes (requires usability evidence, not assertion).

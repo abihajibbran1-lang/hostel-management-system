@@ -1,19 +1,27 @@
-# Group Contribution Log
+# Group Contribution and Work Distribution Log
 
-| Date | Member | Slice | Contribution | Evidence / review state |
+**Updated:** 28 November 2026. The team confirmed the slice allocation and that each member tested their own slices.
+
+| Slice | Work delivered | Implementer | Tester | Evidence |
 |---|---|---|---|---|
-| 16 Nov 2026 | Khadija Tul Kubra | S00 | Implemented the project foundation, local setup documentation, validation convention, worker entry point, and automated validation test. | Local checks recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`; branch `s00-project-foundation`; not pushed. |
-| 16 Nov 2026 | abihajibbran1-lang | S00 | Assigned reviewer. | Review and PR approval pending. |
-| 18 Nov 2026 | Khadija Tul Kubra | S02 | Implemented the shared notification persistence/service/API/inbox foundation and compatibility refactor required for Next.js Route Handler exports. | Local typecheck, tests, lint, and placeholder Prisma schema/client generation are recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`; live database migration and review remain pending. |
-| 18 Nov 2026 | abihajibbran1-lang | S02 | Assigned reviewer. | Review and PR approval pending. |
-| 24 Nov 2026 | Reema Rizwan | S06 | Human review and approved decisions for S06 on `feature/S06-complaint-submission`: room number is required trimmed text (1–30 characters, letters/numbers/spaces/hyphens) with no verification of actual room assignment; S02-style opaque cursor pagination; UUID as the tracking reference; optional `title` omitted; no `Closed` status; S08-specific fields and escalation behaviour excluded; and resolution outcomes stored in `ComplaintStatusHistory.reason`. Reviewed final read-only findings and approved following the existing architecture without changing it. | Human review recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`. Formal reviewer/coordinator acceptance not recorded. |
-| 24 Nov 2026 | OpenCode (AI assistance, not a human group member) | S06 | AI-assisted implementation and correction of S06: FR-07 complaint submission (category, room number, description, urgency), FR-09 owner-only tracking, verified-student identity, Zod validation, transactional `Pending` creation plus initial status history, opaque cursor pagination, and student form/list/detail UI. Corrections removed the extra `Complaint.outcome` field, mapped resolved history `reason` into the response outcome, and mapped Prisma enums to generated client constants. | Local results recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`: Prisma Client v6.7.0 generated successfully; `npm.cmd test` passed (109/109); `npm.cmd run lint` passed; `npm.cmd run typecheck` passed; `npm.cmd run build` passed. No migration, database connection, commit, push, or merge occurred. |
-| 24 Nov 2026 | Reema Rizwan | S07 | Human direction and approved task requests for S07 implementation on `feature/S07-warden-complaint-management`: staged Warden workflow, S02-style queue filters/pagination, staged transitions, urgency correction with required reason, and Warden UI refreshing list/detail after actions. Reviewed the final read-only findings and directed documentation updates. | Human review recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`. Formal reviewer/coordinator acceptance, jurisdiction/transition/audit-encoding approvals and NFR evidence remain pending. |
-| 24 Nov 2026 | OpenCode (AI assistance, not a human group member) | S07 | AI-assisted implementation of S07 Warden complaint management: Zod contract, Warden repository methods on the existing complaint repository, Warden service with verified identity and staged transitions, five Warden API routes, and Warden UI with queue filters, detail, start/resolve/urgency actions and post-action refresh. Corrections recorded for repository/service/route/UI test fixtures, a React key warning and a page import path. | Local results recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`: contract 5/5, repository 16/16, service 11/11, routes 7/7, UI view 7/7; `npm.cmd test` passed (149/149); `npm.cmd run typecheck` passed. Lint/build were pending at the earlier review and were subsequently completed on 24 Nov 2026: `npm.cmd run lint` passed with no findings; `npm.cmd run build` passed with compilation, type validation, 14/14 static pages, build traces and optimization; the build included all S07 routes and `/warden/complaints`. No failures or corrections occurred during these final checks. No migration, database connection, commit, push or merge occurred. |
-| 27 Nov 2026 | Abiha | S08 | Approved the HTL implementation plan and the four escalation policies. | Local testing evidence is recorded. Independent review and final acceptance are pending. |
-| 27 Nov 2026 | Abiha | S09 | Approved the HTL plan and the four weekly menu rules. | Test evidence in `docs/test.md`. Reviewer acceptance and S10/S11 regression pending. |
-| 27 Nov 2026 | Abiha | S10 | Approved the HTL plan and supplied initial collection hours and the requirement for Manager configuration. | Test evidence in `docs/test.md`. Independent review pending. |
-| 28 Nov 2026 | Abiha | S11 | Approved the HTL plan, whole-serving count, final audit and discrepancy rules, correction deferral, and Warden scope. | Test evidence in `docs/test.md`. Independent review pending. |
-| 28 Nov 2026 | Ishmal | S12 | Assigned slice owner. The user approved the HTL plan and laundry operating rules. | AI-assisted implementation and tests are recorded in the workflow evidence log. Independent review pending. |
-| 28 Nov 2026 | Ishmal | S13 | Assigned slice owner. S13 implementation plan and HTL decisions were approved in the task conversation. | Local testing evidence in docs/test.md. Live Storage acceptance and independent review pending. |
-| 28 Nov 2026 | Ishmal | S14 | Assigned slice owner. The user approved the HTL plan and claim rules in the task conversation. | Test evidence in docs/test.md. Independent review and shared verification pending. |
+| S00 | Project foundation | Khadija | Khadija | [Specification](slices/S00-project-foundation.md) |
+| S01 | Authentication and RBAC | Khadija | Khadija | [Specification](slices/S01-authentication-rbac.md) |
+| S02 | Shared notification service and inbox | Khadija | Khadija | [Specification](slices/S02-notification-service.md) |
+| S03 | Personal schedule management | Ifadha | Ifadha | [Specification](slices/S03-personal-schedule-management.md) |
+| S04 | Shared responsibilities and Warden assistance | Ifadha | Ifadha | [Specification](slices/S04-shared-responsibility-coordination.md) |
+| S05 | Responsibility reminders and incomplete-duty alerts | Ifadha | Ifadha | [Specification](slices/S05-responsibility-reminders-and-incomplete-duty-alerts.md) |
+| S06 | Complaint submission and Student tracking | Reema | Reema | [Specification](slices/S06-complaint-submission-and-student-tracking.md) |
+| S07 | Warden complaint management | Reema | Reema | [Specification](slices/S07-warden-complaint-management.md) |
+| S08 | Complaint escalation and linked complaints | Abiha | Abiha | [Specification](slices/S08-complaint-escalation-and-linked-complaints.md) |
+| S09 | Weekly meal menu publishing | Abiha | Abiha | [Specification](slices/S09-weekly-meal-menu-publishing.md) |
+| S10 | Meal reservations and collection arrangements | Abiha | Abiha | [Specification](slices/S10-meal-reservations-and-collection-arrangements.md) |
+| S11 | Meal portion logging and audit | Abiha | Abiha | [Specification](slices/S11-meal-portion-logging-and-audit.md) |
+| S12 | Laundry reservations | Ishmal | Ishmal | [Specification](slices/S12-laundry-reservations.md) |
+| S13 | Lost & Found reporting and search | Ishmal | Ishmal | [Specification](slices/S13-lost-found-reporting-and-searching.md) |
+| S14 | Lost & Found claims and verification | Ishmal | Ishmal | [Specification](slices/S14-lost-found-claims-and-verification.md) |
+
+Abiha is the project/Slice Coordinator. Cross-slice follow-up includes room/resident provisioning (S04), activity reminders (S02/S03), and complaint house scoping (S06/S07); these integrations do not transfer primary ownership.
+
+AI-assisted implementation, human decisions, fixes and historical commands remain in the [workflow evidence log](WORKFLOW_EVIDENCE_LOG.md). Human slice ownership and self-testing are recorded above; self-testing does not establish independent review or final acceptance. Requested reviewer accounts remain separate in the [slice register](../SLICE_REGISTER.md) and specifications.
+
+Use the [testing summary](test.md) for checks performed and outstanding verification, and the register for delivery/review status.

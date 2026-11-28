@@ -1,6 +1,6 @@
 # S07 — Warden Complaint Management
 
-**Status:** Testing; implementation and local verification recorded; integration, evidence, decisions and acceptance pending | **Owner:** Member 3 (provisional) | **Reviewer:** Member 5 (confirm) | **Priority:** P0 | **Estimate:** 1.5–2 focused days (provisional)
+**Status:** Testing; implementation and local verification recorded; integration, evidence, decisions and acceptance pending | **Owner:** Reema | **Reviewer:** Ishmal (confirm) | **Priority:** P0 | **Estimate:** 1.5–2 focused days (provisional)
 
 ## Goal and traceability
 Implement **FR-08** Warden review, urgency correction, and complaint lifecycle `Pending → In Progress → Resolved / Escalated`. **FR-09** requires owners to see updates/outcomes; **BR-02** targets resolution within 24 hours; **BR-06** permits Warden urgency correction; **BR-07** makes resolved records immutable. S08 owns the *trigger and Manager routing* of escalation, so S07 must not invent escalation eligibility.

@@ -1,8 +1,8 @@
 # S01 — Authentication and RBAC
 
-**Status:** Specification Draft — team review required  
-**Owner:** Member 1 (provisional; confirm actual name)  
-**Reviewer:** Member 3 (provisional; confirm actual name)  
+**Status:** Testing — implementation and local checks recorded; independent acceptance pending
+**Owner:** Khadija
+**Reviewer:** Reema (proposed; acceptance pending)
 **Coordinator:** Abiha  
 **Priority:** P0 (proposed in the Slice Register)  
 **Target wave:** Wave 1 — Foundation  
@@ -311,8 +311,8 @@ Test credentials must be synthetic. Never include real passwords, JWTs, cookies,
 
 ## 13. Ownership and review
 
-- Implementer: Member 1 (provisional; confirm)
-- Reviewer: Member 3 (provisional; confirm)
+- Implementer: Khadija
+- Reviewer: Reema (provisional; confirm)
 - Coordinator: Abiha
 - Team approval date: Pending
 - Specification version: 0.1

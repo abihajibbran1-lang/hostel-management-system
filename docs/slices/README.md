@@ -21,7 +21,7 @@ The slice register at repository root (`SLICE_REGISTER.md`) is the master index.
 7. Keep the slice status current in `SLICE_REGISTER.md`.
 8. Record implementation activity, AI assistance, human decisions, tests, revisions, and evidence in `docs/WORKFLOW_EVIDENCE_LOG.md`.
 9. Record each member's actual contribution in `docs/GROUP_CONTRIBUTION_LOG.md`.
-10. Every slice should have an implementer and a reviewer. The reviewer should not simply approve their own work.
+10. Every slice should have an implementer and a reviewer. The reviewer should not simply approve their own work. Each member self-tested their assigned slices; record self-testing separately from independent review. Confirmed owners/testers are in the [register](../../SLICE_REGISTER.md) and [contribution log](../GROUP_CONTRIBUTION_LOG.md).
 
 ## 3. File naming
 
@@ -257,16 +257,9 @@ Append a record whenever the specification is approved or materially revised.
 
 ## 6. How to handle unresolved requirements
 
-The project already has known open questions. In particular:
-- The exact definition of Warden inactivity for the 18-hour manual-escalation condition remains open. Preserve the 18-hour threshold and five-minute polling behavior, but do not finalize the eligibility rule until the team decides.
-- Responsibility non-completion timeout/confirmation behavior must not be invented.
-- Responsibility assignment/completion rules must be clarified.
-- Meal reservation eligibility/proof and fixed portion values must be confirmed.
-- Laundry operating hours/slot-generation policy must be confirmed if not defined by the source documents.
-- Complaint lifecycle terminology (`Resolved`/`Escalated` in the PRD versus `Closed` in the architecture schema) must be referred for a decision.
-- Do not make the architecture's complaint title field mandatory unless the team confirms it.
+Use current decision tables in the register and slice specifications. Recorded approvals cover S08 inactivity, S05 timeout, S09–S11 meal rules, S12 slot generation, and S13–S14 report/claim behavior. S06 omits complaint title and Closed status; the architecture schema reflects that decision.
 
-Add other open questions as they are discovered. The coordinator should keep the register's open-question table and slice-specific questions consistent.
+Keep unresolved S04 state/acceptance evidence, production worker hosting, account/secret provisioning, retention and live Storage verification visible. Do not reopen resolved rules solely because an older checkpoint called them pending. The coordinator should keep the register and slice-specific questions consistent.
 
 ## 7. Initial slice specification sequence
 
