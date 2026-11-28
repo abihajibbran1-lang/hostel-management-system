@@ -59,7 +59,7 @@ The owners below are the **provisional allocation** from the project plan. Confi
 | S11 | Meal Portion Logging and Audit | Fixed portion allocation logging, Warden verification, discrepancy record | FR-06; AC-FR-06-02; BR-09, BR-12; NFR-01; ADR-004 | S01, S09, S10 | Abiha | abihajibbran1-lang (requested) | P1 | Testing |
 | S12 | Laundry Reservations | Available machine slots, 60-minute reservations, cancellation and atomic prevention of duplicate slot booking | FR-13; BR-10; NFR-01; ADR-002 | S00, S01 | Ishmal | abihajibbran1-lang (requested) | P0 | Under Review |
 | S13 | Lost & Found Reporting and Searching | Student lost/found item reports, searchable listings and private image storage handling | FR-14; BR-11; NFR-01; architecture storage constraints | S00, S01; live Supabase Storage for photo acceptance | Ishmal | abihajibbran1-lang | P1 | Testing |
-| S14 | Lost & Found Claims and Verification | Student claim flow, Warden-mediated verification and Returned status | FR-14; BR-11 | S01, S13 | Member 5 | Member 3 | P1 | Planned |
+| S14 | Lost & Found Claims and Verification | Private ownership claims, designated Warden verification and Returned handover | FR-14; BR-11; NFR-01; ADR-003 | S01, S13 | Ishmal | abihajibbran1-lang | P1 | Testing |
 
 ### Notes on traceability
 
@@ -129,6 +129,7 @@ Do not convert these into implementation assumptions without a recorded team dec
 | OQ-10 | Production hosting and operational monitoring for persistent worker | S00/S05/S08 | Local worker execution is in scope; production hosting remains undecided. |
 | OQ-11 | Data retention/cleanup policy and JWT secret provisioning/rotation | S00/S01 and affected modules | Record implementation/security decision; do not invent retention periods or secrets. |
 | OQ-12 | Lost & Found date, search, visibility and corrections | S13 | Resolved in the S13 specification. Live Storage acceptance remains pending. |
+| OQ-13 | Lost & Found claim rules and Warden jurisdiction | S14 | Resolved in the S14 specification. Real designated Warden provisioning and shared verification remain pending. |
 
 ## 8. Slice readiness and completion gates
 
@@ -166,6 +167,7 @@ A slice may move to **Complete** only when:
 | 28 Nov 2026 | S11 portion and audit policies approved under HTL. Implementation moved to Testing. Estimate and independent review remain pending. | Abiha |
 | 28 Nov 2026 | S12 laundry policies approved under HTL. Local acceptance checks passed. Estimate, shared environment verification and independent review remain pending. | Ishmal |
 | 28 Nov 2026 | S13 reporting and search policies approved under HTL. Estimate, live Storage acceptance and independent review pending. | Ishmal |
+| 28 Nov 2026 | S14 claim rules and Warden scope approved under HTL. Implementation moved to Testing. Estimate and formal acceptance pending. | Ishmal |
 
 ## 10. Specification drafting update — 15 Nov 2026
 

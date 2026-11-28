@@ -16,3 +16,4 @@
 | 28 Nov 2026 | Abiha | S11 | Approved the HTL plan, whole-serving count, final audit and discrepancy rules, correction deferral, and Warden scope. | Test evidence in `docs/test.md`. Independent review pending. |
 | 28 Nov 2026 | Ishmal | S12 | Assigned slice owner. The user approved the HTL plan and laundry operating rules. | AI-assisted implementation and tests are recorded in the workflow evidence log. Independent review pending. |
 | 28 Nov 2026 | Ishmal | S13 | Assigned slice owner. S13 implementation plan and HTL decisions were approved in the task conversation. | Local testing evidence in docs/test.md. Live Storage acceptance and independent review pending. |
+| 28 Nov 2026 | Ishmal | S14 | Assigned slice owner. The user approved the HTL plan and claim rules in the task conversation. | Test evidence in docs/test.md. Independent review and shared verification pending. |

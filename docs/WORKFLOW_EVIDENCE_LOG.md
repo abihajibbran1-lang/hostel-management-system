@@ -89,3 +89,12 @@ Ishmal owns S13. The user approved the HTL plan before coding and confirmed `ish
 - `npm.cmd test` passed all 183 tests, including six new S13 tests. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, Prisma validation and `git diff --check` passed. A temporary `node --disable-warning=ExperimentalWarning .s13-smoke/verify.mjs` harness applied all 15 migrations to standalone PostgreSQL and drove Chrome against the production build using synthetic data and a local Supabase Storage HTTP double.
 - `docs/test.md` records the acceptance results. Live private-bucket access, actual URL expiry, provider cleanup and reviewer/Coordinator sign-off remain pending. S13 stays in Testing.
 - Signed-off implementation commit `62354d2` was tested before publication. [PR #15](https://github.com/abihajibbran1-lang/hostel-management-system/pull/15) was opened by `ishmalnajeeb78-arch` against protected main with `abihajibbran1-lang` requested as reviewer.
+
+## S14 HTL implementation — 28 November 2026
+
+Ishmal owns S14. The user approved the HTL plan and the rules for eligible items, duplicate claims, designated Warden access, private evidence, competing claims and handover before any code changes. The PRD, plan, architecture data fields, slice register and S14 spec record those decisions.
+
+- Branch `feature/s14-lost-found-claims` was created from main at `396199c`. AI-assisted implementation adds the claim form, private Student history, Warden queue and actions, five endpoints, module service/repository and additive Prisma migration. The S13 report detail exposes only a Student-specific eligibility flag and uses a private no-store response. The original role and ownership boundaries remain in force.
+- The first standard test run revealed that Node's type-stripping runner rejects TypeScript constructor parameter properties. The claim error class now uses ordinary property assignment. The rerun of `npm.cmd test` passed 187 tests, including four new S14 tests. Lint, typecheck, production build, Prisma validation and `git diff --check` passed.
+- `node --disable-warning=ExperimentalWarning .s14-smoke/verify.mjs` was run with temporary standalone PostgreSQL, an independent database lock observer, a production Next.js server and Chrome. All 16 migrations applied and the scenarios in `docs/test.md` passed with synthetic accounts.
+- Shared deployment, real Warden provisioning and reviewer/Coordinator sign-off remain pending. S14 stays in Testing.

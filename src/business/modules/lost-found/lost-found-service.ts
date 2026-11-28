@@ -40,6 +40,7 @@ export function createLostFoundService(repository = reports, storage = createLos
       };
     },
     get: repository.getReport,
+    getForStudent: repository.getStudentReport,
     async photoUrl(itemId: string, imageId: string) {
       const image = await repository.getReportImage(itemId, imageId);
       if (!image) return null;

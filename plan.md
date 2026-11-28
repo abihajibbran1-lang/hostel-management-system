@@ -214,7 +214,7 @@ These assignments are temporary and must be confirmed by the five-person team. M
 | Abiha | S11 | Meal portion logging and audit |
 | Ishmal | S13 | Lost & Found reporting |
 | Ishmal | S12 | Laundry reservations and concurrency |
-| Member 5 | S14 | Lost & Found verification |
+| Ishmal | S14 | Lost & Found verification |
 
 Ownership does not mean working in isolation. Every member should participate in integration testing, review, and understanding the complete product. Avoid making one member the sole gatekeeper for all integrations; agree on shared review and merge practices.
 
@@ -234,6 +234,7 @@ Do not convert these into assumptions without a recorded team decision. A questi
 | OQ-08 | Complaint schema mentions a `title`, while PRD mandatory submission fields do not list one. | Do not make title a mandatory user input unless agreed. | Complaint form/schema detail in S06 |
 | OQ-09 | Exact API paths/contracts, schema/migration details, seed data, JWT key provisioning/rotation, CI/CD, retention, monitoring, and production hosting are not fully specified. | Resolve implementation choices when needed; document decisions and avoid presenting them as already approved. | Only affected technical tasks |
 | OQ-12 | Lost & Found event dates, search and corrections | Resolved. Karachi dates through today, item-name and description search, type/date/location filters, and Open/Claimed/Returned visibility. Corrections and deletion deferred. | S13 text reporting and search |
+| OQ-13 | Lost & Found claim eligibility, review scope and final states | Resolved. Open Found reports accept one claim per Student other than the reporter. The designated Warden verifies evidence, selects at most one claimant and records handover. | S14 |
 
 ### 8.1 18-hour Warden inactivity decision record
 
