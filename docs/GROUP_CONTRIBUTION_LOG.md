@@ -25,3 +25,16 @@ Abiha is the project/Slice Coordinator. Cross-slice follow-up includes room/resi
 AI-assisted implementation, human decisions, fixes and historical commands remain in the [workflow evidence log](WORKFLOW_EVIDENCE_LOG.md). Human slice ownership and self-testing are recorded above; self-testing does not establish independent review or final acceptance. Requested reviewer accounts remain separate in the [slice register](../SLICE_REGISTER.md) and specifications.
 
 Use the [testing summary](test.md) for checks performed and outstanding verification, and the register for delivery/review status.
+
+## Presentation redesign follow-up — 28–29 November 2026
+
+Abiha directed the cross-slice UI redesign and approved its phased scope. Codex performed the AI-assisted presentation implementation and automated/browser-fixture verification. This is additional integration work; it does not reassign any S00–S14 delivery or testing ownership above. No new human manual-testing or independent-review result is claimed.
+
+| Work | Human coordination | Implementation and verification | Evidence |
+|---|---|---|---|
+| Phases 00–03: audit, shared styles, shell, login/home | Abiha | Codex, AI-assisted | Local commit `cacc65a` |
+| Phases 04–05: schedules, responsibilities, inbox and complaints | Abiha | Codex, AI-assisted | Local commit `851eb5b` |
+| Phases 06–08: meals, laundry and Lost & Found | Abiha | Codex, AI-assisted | Local commit `2467f14` |
+| Phases 09–10: room management and final presentation/regression review | Abiha | Codex, AI-assisted | Current uncommitted diff and [verification record](UI_REDESIGN_VERIFICATION.md) |
+
+The final checks, browser method and remaining schedule-input issue are recorded in the [UI verification record](UI_REDESIGN_VERIFICATION.md). Human visual acceptance and live integration verification remain pending. These local branch checkpoints do not imply publication to main.
