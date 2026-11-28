@@ -40,6 +40,22 @@ export function getReport(id: string) {
   return prisma.lostFoundItem.findFirst({ where: { ...studentVisible, id }, select: detailFields });
 }
 
+export async function getStudentReport(id: string, studentId: string) {
+  const row = await prisma.lostFoundItem.findFirst({
+    where: { ...studentVisible, id },
+    select: {
+      ...detailFields, reportedBy: true,
+      claims: { where: { claimantUserId: studentId }, select: { id: true }, take: 1 },
+    },
+  });
+  if (!row) return null;
+  const { reportedBy, claims, ...report } = row;
+  return {
+    ...report,
+    canClaim: report.status === "OPEN" && report.itemType === "FOUND" && reportedBy !== studentId && !claims.length,
+  };
+}
+
 export function getReportImage(itemId: string, id: string) {
   return prisma.lostFoundImage.findFirst({
     where: { id, itemId, item: studentVisible }, select: { storagePath: true },

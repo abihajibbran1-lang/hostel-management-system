@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { AUTH_COOKIE_NAME } from "../business/modules/auth/auth-cookie";
 import { JwtService } from "../business/modules/auth/jwt-service";
+import { isLostFoundWarden } from "../business/modules/lost-found/claim-contract";
 import { SignOutButton } from "../components/auth/sign-out-button";
 import "./globals.css";
 
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
   description: "University hostel coordination system",
 };
 
-async function getMenuRole() {
+async function getMenuIdentity() {
   const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
   if (!token) return null;
 
   try {
-    return (await new JwtService().verify(token))?.role ?? null;
+    return await new JwtService().verify(token);
   } catch {
     return null;
   }
@@ -24,7 +25,8 @@ async function getMenuRole() {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Navigation is a convenience. API middleware still checks account status and permissions.
-  const role = await getMenuRole();
+  const identity = await getMenuIdentity();
+  const role = identity?.role;
   return (
     <html lang="en">
       <body>
@@ -39,6 +41,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <Link href="/meals/arrangements">My meal arrangements</Link>
             </>
           )}
+          {identity?.role === "WARDEN" && isLostFoundWarden(identity.userId) && <Link href="/warden/lost-found">Lost &amp; Found claims</Link>}
           {role === "WARDEN" && <Link href="/warden/complaints">Complaint Queue</Link>}
           {role === "WARDEN" && <Link href="/warden/meal-arrangements">Meal audit and approvals</Link>}
           {role === "WARDEN" && <Link href="/warden/portion-logs">Meal portion audits</Link>}

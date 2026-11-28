@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { ClaimForm } from "./claim-form";
+import { ClaimList } from "./claim-list";
+import { request } from "./lost-found-request";
 
 type Item = {
   id: string;
@@ -11,19 +14,12 @@ type Item = {
   eventDate: string;
   status: "OPEN" | "CLAIMED" | "RETURNED";
 };
-type Detail = Item & { images: { id: string }[] };
+type Detail = Item & { images: { id: string }[]; canClaim?: boolean };
 type Results = { items: Item[]; nextCursor: string | null };
 
 const api = "/api/lost-found/items";
 const field = "block rounded border border-slate-400 p-2";
 const button = "rounded border border-slate-400 bg-white px-3 py-2 disabled:opacity-50";
-
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, { cache: "no-store", ...options });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.details?.[0]?.message ?? result.error?.message ?? "Request failed.");
-  return result.data;
-}
 
 function ReportForm({ today, onCreated }: { today: string; onCreated: (item: Detail) => void }) {
   const [saving, setSaving] = useState(false);
@@ -126,6 +122,8 @@ export function LostFound({ today }: { today: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [detailError, setDetailError] = useState("");
+  const [claimRevision, setClaimRevision] = useState(0);
+  const [claimNotice, setClaimNotice] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -146,12 +144,13 @@ export function LostFound({ today }: { today: string }) {
       .then(({ item }) => { if (!controller.signal.aborted) setDetail(item); })
       .catch((cause: Error) => { if (!controller.signal.aborted) setDetailError(cause.message); });
     return () => controller.abort();
-  }, [selected]);
+  }, [selected, claimRevision]);
 
   function showDetails(id: string) {
     if (selected === id) return;
     setDetail(null);
     setDetailError("");
+    setClaimNotice("");
     setSelected(id);
   }
 
@@ -183,11 +182,17 @@ export function LostFound({ today }: { today: string }) {
             <>
               <h2 className="text-lg font-semibold">{detail.title}</h2>
               <ReportSummary item={detail} />
+              {claimNotice && <p role="status">{claimNotice}</p>}
+              {detail.canClaim && !claimNotice && <ClaimForm key={detail.id} itemId={detail.id} onSubmitted={() => {
+                setClaimNotice("Claim submitted.");
+                setClaimRevision((current) => current + 1);
+              }} />}
               {detail.images.map(({ id }, index) => <ReportPhoto key={id} itemId={detail.id} id={id} index={index + 1} />)}
             </>
           )}
         </section>
       )}
+      <ClaimList revision={claimRevision} />
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Search reports</h2>
         <form className="flex flex-wrap items-end gap-3" onSubmit={runSearch}>

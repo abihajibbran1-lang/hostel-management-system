@@ -150,6 +150,8 @@ The system shall allow students to report lost or found items with mandatory det
 
 For S13, the event date must be a valid calendar date through today in Asia/Karachi. Signed-in Students can search item names and descriptions and filter by Lost or Found, event date and location. Listings include Open, Claimed and Returned reports with their status. Closed reports are excluded from Student search and detail. Reporter corrections and deletion are deferred pending workflow approval.
 
+For S14, a Student can submit one private ownership claim for another Student's Open Found report. The designated Lost & Found Warden verifies the evidence, can reject a claim, and can approve one claim per item. Approval moves the item to Claimed and rejects competing pending claims. The Warden records physical handover, which moves the item to Returned. Review and handover retain actor and time. Claimants see their own evidence and outcome. Students browsing reports see only the report status and their own claim eligibility.
+
 ### FR-15 — Weekly Meal Menu Publishing
 The system shall allow authorized Kitchen Staff to create, edit, and publish a weekly hostel meal menu (breakfast, lunch, dinner) per day. Students shall have read-only access to view the published menu by date. System changes to the menu shall be decoupled so that edits do not alter existing meal reservations or historical portion allocations.
 

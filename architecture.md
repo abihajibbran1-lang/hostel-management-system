@@ -491,6 +491,7 @@ Accounts referenced by historical records are deactivated rather than physically
 - `status` (Pending, Approved, Rejected)
 - `reviewed_by` nullable FK to `users.id`
 - `reviewed_at` nullable timestamp
+- `handover_by` nullable FK to `users.id` for the Warden who recorded handover
 - `handover_at` nullable timestamp
 - `created_at`, `updated_at` timestamps
 - Multiple claims may exist per item; only one claim may be approved/handed over. Use a transaction and uniqueness protection. Only authorized Warden/staff workflow may verify claims and record handover, consistent with PRD.

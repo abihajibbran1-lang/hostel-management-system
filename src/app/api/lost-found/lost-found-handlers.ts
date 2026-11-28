@@ -69,8 +69,10 @@ export async function lostFoundRequest(
     }
     const id = reportedItemId.parse(options?.id);
     if (operation === "detail") {
-      const item = await service.get(id);
-      return item ? apiSuccess({ item }) : apiNotFound();
+      const item = await service.getForStudent(id, studentId);
+      const response = item ? apiSuccess({ item }) : apiNotFound();
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
     }
     const imageId = reportedItemId.parse(options?.imageId);
     const url = await service.photoUrl(id, imageId);

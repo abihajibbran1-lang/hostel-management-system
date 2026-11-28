@@ -51,6 +51,9 @@ enum AssistanceRequestStatus {
 }
 
 model User {
+  lostFoundClaims LostFoundClaim[] @relation("LostFoundClaimant")
+  lostFoundReviews LostFoundClaim[] @relation("LostFoundReviewer")
+  lostFoundHandovers LostFoundClaim[] @relation("LostFoundHandoverActor")
   lostFoundReports LostFoundItem[]
   lostFoundImages  LostFoundImage[]
   laundryReservations LaundryReservation[]
@@ -600,6 +603,7 @@ model LostFoundItem {
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
   reporter    User                @relation(fields: [reportedBy], references: [id], onDelete: Restrict)
   images      LostFoundImage[]
+  claims      LostFoundClaim[]
 
   @@index([createdAt, id])
   @@map("lost_found_items")
@@ -625,4 +629,33 @@ model LostFoundUploadBatch {
 
   @@index([retryAt])
   @@map("lost_found_upload_batches")
+}
+
+enum LostFoundClaimStatus {
+  PENDING  @map("Pending")
+  APPROVED @map("Approved")
+  REJECTED @map("Rejected")
+}
+
+model LostFoundClaim {
+  id             String               @id @default(uuid()) @db.Uuid
+  itemId         String               @map("item_id") @db.Uuid
+  claimantUserId String               @map("claimant_user_id") @db.Uuid
+  description    String               @map("claim_description")
+  status         LostFoundClaimStatus @default(PENDING)
+  reviewedBy     String?              @map("reviewed_by") @db.Uuid
+  reviewedAt     DateTime?            @map("reviewed_at") @db.Timestamptz(3)
+  handoverBy     String?              @map("handover_by") @db.Uuid
+  handoverAt     DateTime?            @map("handover_at") @db.Timestamptz(3)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  item           LostFoundItem        @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  claimant       User                 @relation("LostFoundClaimant", fields: [claimantUserId], references: [id], onDelete: Restrict)
+  reviewer       User?                @relation("LostFoundReviewer", fields: [reviewedBy], references: [id], onDelete: Restrict)
+  handoverActor  User?                @relation("LostFoundHandoverActor", fields: [handoverBy], references: [id], onDelete: Restrict)
+
+  @@unique([itemId, claimantUserId])
+  @@index([claimantUserId, createdAt, id])
+  @@index([createdAt, id])
+  @@map("lost_found_claims")
 }
