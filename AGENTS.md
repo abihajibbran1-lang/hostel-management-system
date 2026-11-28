@@ -401,12 +401,12 @@ The documented flow is:
 ### 13.3 FR-10 — Direct Escalation flow
 The PRD flow states:
 1. Eighteen hours elapse without Warden response on a pending complaint.
-2. At the first eligible poll, the system detects 18 hours since submission or the last recorded Warden action.
+2. The system detects 18 hours elapsed with zero status change from the Warden.
 3. The system enables the **Escalate to Manager** button on the student's tracking UI.
 4. The student selects the button.
 5. The system updates status to `Escalated` and assigns the record to the Manager queue.
 
-**AC-FR-10-01:** Given an active complaint has a current worker-recorded 18-hour unlock, when the owner selects direct escalation, change its status to `Escalated` and assign it to the designated Manager.
+**AC-FR-10-01:** Given a complaint has remained in `Pending` state for 18 elapsed hours, when the student selects direct escalation, update the status to `Escalated` and transfer it to the Manager queue.
 
 ### 13.4 Meal reservation receipt
 **AC-FR-05-01:** When a student submits a meal reservation for university commitments, route the record to Kitchen Staff and generate a confirmation ticket for the student.
@@ -417,9 +417,26 @@ The PRD flow states:
 ### 13.6 Outcome disagreement and linked complaint
 **AC-FR-10-02:** When a student disagrees with a resolved outcome and submits a follow-up complaint, create a new `Pending` complaint containing a mandatory reference to `Original_Complaint_ID`.
 
-## 14. Approved S08 Interpretation: 18-Hour Direct Escalation
+## 14. Unresolved Requirement Ambiguity: 18-Hour Direct Escalation
 
-The approved S08 rule applies to `Pending` and `In Progress` complaints. Submission starts the 18-hour clock. Recorded Warden status changes and urgency corrections reset it and invalidate any existing unlock. Viewing the complaint has no effect. The worker records eligibility for the student action. A new linked disagreement complaint with a nonblank reason permits explicit student escalation without waiting 18 hours. See the PRD and plan decision record.
+The PRD contains related but not fully identical descriptions of the 18-hour condition:
+
+- **FR-10:** direct escalation is allowed if no Warden action occurs within 18 hours.
+- **BR-05:** direct escalation unlocks after 18 hours of Warden inactivity.
+- **Glossary:** direct escalation occurs after 18 hours of Warden inactivity or upon submitting a linked follow-up complaint.
+- **Main user flow:** 18 hours elapse without Warden response on a pending complaint, with zero status change from the Warden.
+- **AC-FR-10-01:** a complaint has remained in `Pending` state for 18 elapsed hours.
+
+These statements do not fully settle eligibility for every complaint status and follow-up scenario.
+
+**Coding-agent instruction:**
+- Preserve the 18-hour threshold.
+- Do not independently define “Warden inactivity.”
+- Do not assume that every complaint status is equivalent to `Pending`.
+- Do not remove the linked follow-up complaint behavior.
+- Ask the project team to confirm the exact eligibility condition before implementing behavior that depends on the unresolved interpretation.
+- Keep the 24-hour automatic escalation rule separate; do not alter it to work around this ambiguity.
+- Both 18-hour and 24-hour thresholds are evaluated in the same five-minute polling cycle. The worker acts at the first polling check after the threshold; this scheduling decision does not resolve the underlying meaning of Warden inactivity.
 
 The 24-hour rule is measured from complaint submission. If the complaint remains unresolved after 24 elapsed hours, automatic escalation occurs at the first scheduled polling check after that threshold.
 
@@ -451,7 +468,7 @@ The following remain unspecified or implementation-level and must not be invente
 - Detailed module service method signatures and dependency-injection implementation.
 - Detailed production monitoring/alerting configuration.
 
-Follow the approved PRD definition of Warden inactivity recorded in Section 14.
+The 18-hour eligibility condition retains the clarification recorded in Section 14: do not silently redefine Warden inactivity. The polling cadence is settled, but the underlying business eligibility rule must follow the PRD/team clarification.
 
 Use existing repository conventions where they are present and do not conflict with the approved sources. Where a missing decision affects correctness, security, or an architectural boundary, ask the project team before proceeding.
 
@@ -558,7 +575,7 @@ Use the logical schema and field definitions in `architecture.md` Section 15 as 
 - Schedules & Responsibilities owns `rooms`, `room_residents`, `personal_schedules`, `responsibilities`, and `responsibility_assignments`.
 - Laundry owns `laundry_machines`, `laundry_slots`, and `laundry_reservations`.
 - Complaints owns `complaints` and `complaint_status_history`.
-- Meals owns `weekly_menus`, `menu_items`, `meal_reservations`, `meal_allocation_snapshots`, `meal_portion_logs`, `meal_portion_audits`, and `meal_portion_discrepancies`.
+- Meals owns `weekly_menus`, `menu_items`, `meal_reservations`, `meal_allocation_snapshots`, `meal_portion_logs`, and `meal_portion_discrepancies`.
 - Lost & Found owns `lost_found_items`, `lost_found_images`, and `lost_found_claims`.
 - Notification Service owns `notifications`.
 - Worker infrastructure owns `worker_job_runs`.
@@ -575,3 +592,15 @@ All modules use the same PostgreSQL database and Prisma schema but must access a
 - Lost & Found images: private Supabase Storage bucket, JPEG/PNG/WebP, maximum 5 MB each, up to three images per item, signed URLs with 15-minute expiry.
 - Worker deployment: local for this deliverable; production must use a persistent Node.js process. Production hosting is undecided.
 
+## UI redesign mode — mandatory change boundary
+
+When the requested task is UI redesign, visual polish or a phase in `docs/UI_REDESIGN_PROMPTS.md`, read `docs/UI_DESIGN_SYSTEM.md` before editing. These restrictions apply to that task only; they do not cancel existing requirements or authorize other implementation work. The PRD, architecture and ADRs retain authority over behavior.
+
+1. **Before editing:** inspect `git status --short`, existing diff, relevant routes/components and their imports. Identify a precise file allowlist and planned visual changes. If any file mixes presentation with server/business logic, identify the exact presentation sections. Do not overwrite existing teammate changes. If the worktree has overlapping changes, stop and ask.
+2. **Allowed:** styling, CSS tokens, typography, layout, presentational markup, existing UI component variants, accessible labels/focus, responsive presentation and UI-only documentation. Preserve component interfaces and behavior. New presentational components may be added only within the agreed scope.
+3. **Forbidden:** edits to API route handlers, server actions, middleware, authentication/session/RBAC, business services, repositories, workers, database access, Prisma schema/migrations/seeds, Supabase configuration, environment files, dependencies/lockfiles, build configuration, tests or approved requirements. Do not change API URLs, methods, payloads, response handling, fetch timing, caching, form names/defaults/validation, submit handlers, state transitions, permissions, routing destinations or existing action eligibility. Do not move backend code into client components or expose secrets. Do not change server/client boundaries to make styling easier.
+4. **Mixed files:** edit only JSX presentation and styling; preserve functional imports, hooks, handlers, data flow and server logic. If that cannot be done safely, stop and report. No broad refactors, formatting sweeps, generated-code changes or opportunistic bug fixes.
+5. **No invented functionality:** no mock replacement data, fake metrics, new endpoints, unsupported controls, extra roles or hidden removal of existing workflows. Do not add new libraries. Do not run migrations, seed scripts, resets or destructive commands. Do not use shared database data for destructive tests.
+6. **Phase gate:** implement only the current approved phase, inspect the diff, run available safe checks, report exact changed files and any blockers. Stop for human review; do not automatically proceed to the next phase. Never commit, push or merge unless explicitly requested; preserve signed-off commit policy where applicable.
+7. **Enforcement:** if any change outside the approved allowlist or behavior boundary appears, stop and report it; do not revert unrelated user changes. A required backend change must be separately proposed and explicitly authorized before implementation. Do not treat a visual reference as authorization to change product scope.
+8. **Evidence:** report before/after screenshots where available, checks actually executed, failures and limitations. Never claim browser verification if unavailable. Do not expose credentials in logs or screenshots.
