@@ -51,6 +51,8 @@ enum AssistanceRequestStatus {
 }
 
 model User {
+  lostFoundReports LostFoundItem[]
+  lostFoundImages  LostFoundImage[]
   laundryReservations LaundryReservation[]
   mealPortionLogs MealPortionLog[]
   mealPortionAudits MealPortionAudit[]
@@ -571,4 +573,56 @@ model RoomResident {
   @@index([roomId, endedAt])
   @@index([userId])
   @@map("room_residents")
+}
+
+enum LostFoundItemType {
+  LOST  @map("Lost")
+  FOUND @map("Found")
+}
+
+enum LostFoundItemStatus {
+  OPEN     @map("Open")
+  CLAIMED  @map("Claimed")
+  RETURNED @map("Returned")
+  CLOSED   @map("Closed")
+}
+
+model LostFoundItem {
+  id          String              @id @default(uuid()) @db.Uuid
+  reportedBy  String              @map("reported_by") @db.Uuid
+  itemType    LostFoundItemType   @map("item_type")
+  title       String
+  description String
+  location    String
+  eventDate   DateTime            @map("event_date") @db.Date
+  status      LostFoundItemStatus @default(OPEN)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  reporter    User                @relation(fields: [reportedBy], references: [id], onDelete: Restrict)
+  images      LostFoundImage[]
+
+  @@index([createdAt, id])
+  @@map("lost_found_items")
+}
+
+model LostFoundImage {
+  id          String        @id @default(uuid()) @db.Uuid
+  itemId      String        @map("item_id") @db.Uuid
+  storagePath String        @unique @map("storage_path")
+  uploadedBy  String        @map("uploaded_by") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  item        LostFoundItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  uploader    User          @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+
+  @@index([itemId])
+  @@map("lost_found_images")
+}
+
+model LostFoundUploadBatch {
+  id        String   @id @db.Uuid
+  paths     String[]
+  retryAt   DateTime @map("retry_at") @db.Timestamptz(3)
+
+  @@index([retryAt])
+  @@map("lost_found_upload_batches")
 }

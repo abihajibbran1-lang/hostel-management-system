@@ -148,6 +148,8 @@ Laundry operates daily from 08:00 to 20:00 Asia/Karachi, with hourly starts. Stu
 ### FR-14 — Lost and Found Management & Verification
 The system shall allow students to report lost or found items with mandatory details (item name, description, location, date, optional photo). The system shall display reported items in a searchable section, enable students to submit ownership claims, and allow the Warden to verify claims and mark items as `Returned` while masking student contact information from public view.
 
+For S13, the event date must be a valid calendar date through today in Asia/Karachi. Signed-in Students can search item names and descriptions and filter by Lost or Found, event date and location. Listings include Open, Claimed and Returned reports with their status. Closed reports are excluded from Student search and detail. Reporter corrections and deletion are deferred pending workflow approval.
+
 ### FR-15 — Weekly Meal Menu Publishing
 The system shall allow authorized Kitchen Staff to create, edit, and publish a weekly hostel meal menu (breakfast, lunch, dinner) per day. Students shall have read-only access to view the published menu by date. System changes to the menu shall be decoupled so that edits do not alter existing meal reservations or historical portion allocations.
 
