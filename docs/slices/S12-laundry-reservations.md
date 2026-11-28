@@ -1,6 +1,6 @@
 # S12 — Laundry Reservations
 
-**Status:** Specified; implementation not verified | **Owner:** Member 5 (provisional) | **Reviewer:** Member 1 (proposed) | **Priority:** P0 | **Estimate:** team to confirm
+**Status:** Testing | **Owner:** Ishmal | **Requested reviewer:** abihajibbran1-lang | **Priority:** P0 | **Estimate:** team to confirm | **AI workflow:** HTL
 
 ## Goal and traceability
 FR-13, BR-10, NFR-01; ADR-002.
@@ -44,11 +44,15 @@ All route/service names are proposals; reconcile with existing repository contra
 - **AC12-06:** Other students cannot cancel or inspect private reservation details; cancellation of past slots rejected.
 - **AC12-07:** Booking/cancellation failure rolls back both slot and reservation state; concurrent cancel/book leaves consistent state.
 
-## Open decisions / blockers
-1. Confirm operating hours, timezone, slot alignment, booking horizon and machine seed data.
-2. Confirm slot generation ownership and completion policy; do not add an unapproved machine management UI.
+## Approved decisions
 
-Do not silently select business rules. Continue independent work; mark affected criteria blocked until team approval.
+On 28 November 2026 the user approved daily 08:00–20:00 Asia/Karachi hours, hourly starts, and a booking horizon of today plus six local calendar days. Booking and cancellation close at the slot start. Laundry generates missing slots on demand for active machines and eligible dates. Development fixtures are synthetic. Staff machine management is deferred. A confirmed reservation displays Ended once its slot finishes without a stored completion transition.
+
+## Manual verification
+
+1. Apply migrations to disposable local PostgreSQL, provision two active Students and seed synthetic machines using `node --env-file=.env scripts/seed-laundry-demo.mjs`.
+2. Run `npm.cmd run dev`. In separate browser sessions, sign in as each Student. Open **Laundry**, choose the same machine and a future date, and try reserving the same slot from both sessions. After refreshing, both should see the slot booked and only the winner should see it in **My reservations**.
+3. Cancel as the owner, then refresh the other session. Confirm the old reservation remains in the owner's history as Cancelled and the other Student can reserve the released slot.
 
 ## Test plan
 Unit: time boundaries and authorization. Real PostgreSQL with independent connections: simultaneous bookings, cancel/book race, rollback, partial unique index and overlapping-slot prevention. E2E: availability, booking, cancellation and refresh.

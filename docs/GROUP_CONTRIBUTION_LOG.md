@@ -14,3 +14,4 @@
 | 27 Nov 2026 | Abiha | S09 | Approved the HTL plan and the four weekly menu rules. | Test evidence in `docs/test.md`. Reviewer acceptance and S10/S11 regression pending. |
 | 27 Nov 2026 | Abiha | S10 | Approved the HTL plan and supplied initial collection hours and the requirement for Manager configuration. | Test evidence in `docs/test.md`. Independent review pending. |
 | 28 Nov 2026 | Abiha | S11 | Approved the HTL plan, whole-serving count, final audit and discrepancy rules, correction deferral, and Warden scope. | Test evidence in `docs/test.md`. Independent review pending. |
+| 28 Nov 2026 | Ishmal | S12 | Assigned slice owner. The user approved the HTL plan and laundry operating rules. | AI-assisted implementation and tests are recorded in the workflow evidence log. Independent review pending. |
