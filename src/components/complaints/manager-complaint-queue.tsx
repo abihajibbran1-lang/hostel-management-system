@@ -65,28 +65,28 @@ export function ManagerComplaintQueue() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Escalated complaints</h1>
-      {loading && <p role="status">Loading…</p>}
-      {error && <p role="alert">{error}</p>}
-      {!loading && !error && !cases.length && <p>No escalated complaints assigned to you.</p>}
-      <ul className="space-y-2">
-        {cases.map((item) => <li key={item.id}>
-          <button type="button" disabled={loading} className="underline" onClick={() => void open(item.id)}>
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:p-8">
+      <h1 className="text-[var(--color-brand)]">Escalated complaints</h1>
+      {loading && <p role="status" className="ui-feedback ui-feedback--info">Loading…</p>}
+      {error && <p role="alert" className="ui-feedback ui-feedback--error">{error}</p>}
+      {!loading && !error && !cases.length && <p className="ui-panel py-8 text-sm text-[var(--color-muted)]">No escalated complaints assigned to you.</p>}
+      <ul className="space-y-3">
+        {cases.map((item) => <li key={item.id} className="min-w-0">
+          <button type="button" disabled={loading} className="ui-button w-full justify-start break-all px-5 py-4 text-left" onClick={() => void open(item.id)}>
             {item.category} · Room {item.roomNumber} · {item.id}
           </button>
         </li>)}
       </ul>
-      {cursor && <button type="button" disabled={loading} className="underline" onClick={() => void load(cursor)}>Load more</button>}
+      {cursor && <button type="button" disabled={loading} className="ui-button" onClick={() => void load(cursor)}>Load more</button>}
       {selected && (
-        <article className="space-y-2 rounded border bg-white p-4">
-          <h2 className="text-lg font-semibold">{selected.category} · Room {selected.roomNumber}</h2>
-          <p>{selected.description}</p>
-          <p>{selected.urgencyFlag ? "Marked urgent" : "Standard urgency"}</p>
-          <p>{selected.autoEscalatedAt ? "Escalated automatically" : "Escalated by student"}</p>
-          <p>Submitted {new Date(selected.submittedAt).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })}</p>
-          {selected.originalComplaintId && <p>Original complaint: {selected.originalComplaintId}</p>}
-          {selected.disagreementReason && <p>Reason for disagreement: {selected.disagreementReason}</p>}
+        <article className="ui-panel min-w-0 space-y-4 break-words p-5 sm:p-6">
+          <h2 className="text-lg font-semibold text-[var(--color-brand)]">{selected.category} · Room {selected.roomNumber}</h2>
+          <p className="whitespace-pre-wrap text-sm">{selected.description}</p>
+          <p className={selected.urgencyFlag ? "ui-status ui-status--warning" : "ui-status"}>{selected.urgencyFlag ? "Marked urgent" : "Standard urgency"}</p>
+          <p className="text-sm">{selected.autoEscalatedAt ? "Escalated automatically" : "Escalated by student"}</p>
+          <p className="ui-meta tabular-nums">Submitted {new Date(selected.submittedAt).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })}</p>
+          {selected.originalComplaintId && <p className="break-all text-xs text-[var(--color-muted)]">Original complaint: {selected.originalComplaintId}</p>}
+          {selected.disagreementReason && <p className="border-t border-[var(--color-border)] pt-4 text-sm">Reason for disagreement: {selected.disagreementReason}</p>}
         </article>
       )}
     </main>

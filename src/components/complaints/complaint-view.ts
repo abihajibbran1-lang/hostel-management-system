@@ -30,15 +30,15 @@ type ComplaintTrackingViewProps = {
 
 function renderStatus(state: ComplaintTrackingState): ReactNode | undefined {
   if (state === "loading") {
-    return createElement("p", { role: "status" }, "Loading complaints…");
+    return createElement("p", { role: "status", className: "ui-feedback ui-feedback--info" }, "Loading complaints…");
   }
 
   if (state === "validation-error") {
-    return createElement("p", { role: "alert" }, "The complaint request is invalid.");
+    return createElement("p", { role: "alert", className: "ui-feedback ui-feedback--error" }, "The complaint request is invalid.");
   }
 
   if (state === "network-error") {
-    return createElement("p", { role: "alert" }, "Complaints could not be loaded. Please try again.");
+    return createElement("p", { role: "alert", className: "ui-feedback ui-feedback--error" }, "Complaints could not be loaded. Please try again.");
   }
 
   return undefined;
@@ -53,70 +53,70 @@ export function ComplaintTrackingView({
   renderActions,
 }: ComplaintTrackingViewProps) {
   const heading = createElement(
-    "h1",
-    { id: "complaints-heading", key: "heading" },
+    "h2",
+    { id: "complaints-heading", key: "heading", className: "text-xl font-semibold text-[var(--color-brand)]" },
     "My Complaints",
   );
   const status = renderStatus(state);
 
   if (status) {
-    return createElement("section", { "aria-labelledby": "complaints-heading" }, [
+    return createElement("section", { "aria-labelledby": "complaints-heading", className: "min-w-0 space-y-5" }, [
       heading,
       createElement("div", { key: "status" }, status),
     ]);
   }
 
   const confirmationNode = confirmation
-    ? createElement("p", { role: "status", key: "confirmation" }, confirmation)
+    ? createElement("p", { role: "status", key: "confirmation", className: "ui-feedback ui-feedback--success break-words" }, confirmation)
     : null;
 
   if (complaints.length === 0) {
-    return createElement("section", { "aria-labelledby": "complaints-heading" }, [
+    return createElement("section", { "aria-labelledby": "complaints-heading", className: "min-w-0 space-y-5" }, [
       heading,
       confirmationNode,
-      createElement("p", { key: "empty" }, "You have no complaints."),
+      createElement("p", { key: "empty", className: "ui-panel py-8 text-sm text-[var(--color-muted)]" }, "You have no complaints."),
     ]);
   }
 
-  return createElement("section", { "aria-labelledby": "complaints-heading" }, [
+  return createElement("section", { "aria-labelledby": "complaints-heading", className: "min-w-0 space-y-5" }, [
     heading,
     confirmationNode,
     createElement(
       "ul",
-      { key: "list" },
+      { key: "list", className: "space-y-4" },
       complaints.map((complaint) =>
-        createElement("li", { key: complaint.id }, [
-          createElement("h2", { key: "category" }, `${complaint.category} complaint`),
-          createElement("p", { key: "status" }, `Status: ${complaint.status}`),
+        createElement("li", { key: complaint.id, className: "ui-panel min-w-0 space-y-3 p-5" }, [
+          createElement("h3", { key: "category", className: "text-base font-semibold text-[var(--color-brand)]" }, `${complaint.category} complaint`),
+          createElement("p", { key: "status", className: complaint.status === "Resolved" ? "ui-status ui-status--success" : complaint.status === "Escalated" ? "ui-status ui-status--warning" : "ui-status ui-status--info" }, `Status: ${complaint.status}`),
           createElement(
             "p",
-            { key: "reference" },
+            { key: "reference", className: "break-all text-xs text-[var(--color-muted)]" },
             `Tracking reference: ${complaint.id}`,
           ),
-          createElement("p", { key: "room" }, `Room: ${complaint.roomNumber}`),
-          createElement("p", { key: "description" }, complaint.description),
+          createElement("p", { key: "room", className: "break-words text-sm" }, `Room: ${complaint.roomNumber}`),
+          createElement("p", { key: "description", className: "whitespace-pre-wrap break-words text-sm" }, complaint.description),
           complaint.originalComplaintId
-            ? createElement("p", { key: "original" }, `Original complaint: ${complaint.originalComplaintId}`)
+            ? createElement("p", { key: "original", className: "break-all text-xs text-[var(--color-muted)]" }, `Original complaint: ${complaint.originalComplaintId}`)
             : null,
           complaint.urgencyFlag
-            ? createElement("p", { key: "urgency" }, "Marked urgent")
+            ? createElement("p", { key: "urgency", className: "text-sm font-medium text-[var(--color-warning-text)]" }, "Marked urgent")
             : null,
           complaint.outcome
-            ? createElement("p", { key: "outcome" }, `Outcome: ${complaint.outcome}`)
+            ? createElement("p", { key: "outcome", className: "ui-feedback ui-feedback--success whitespace-pre-wrap break-words" }, `Outcome: ${complaint.outcome}`)
             : null,
           createElement(
             "time",
-            { dateTime: complaint.submittedAt, key: "submitted" },
+            { dateTime: complaint.submittedAt, key: "submitted", className: "block text-xs tabular-nums text-[var(--color-muted)]" },
             new Date(complaint.submittedAt).toLocaleString(),
           ),
-          createElement("div", { key: "actions" }, renderActions?.(complaint)),
+          createElement("div", { key: "actions", className: "border-t border-[var(--color-border)] pt-3" }, renderActions?.(complaint)),
         ]),
       ),
     ),
     canLoadMore
       ? createElement(
           "button",
-          { type: "button", key: "load-more", onClick: onLoadMore },
+          { type: "button", key: "load-more", onClick: onLoadMore, className: "ui-button" },
           "Load more",
         )
       : null,

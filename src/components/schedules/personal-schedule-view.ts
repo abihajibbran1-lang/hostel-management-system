@@ -28,17 +28,17 @@ function renderStatus(
   onRetry: () => void,
 ): ReactNode | undefined {
   if (state === "loading") {
-    return createElement("p", { role: "status" }, "Loading your schedule…");
+    return createElement("p", { role: "status", className: "ui-feedback ui-feedback--info" }, "Loading your schedule…");
   }
 
   if (state === "validation-error") {
-    return createElement("p", { role: "alert" }, "The schedule request is invalid.");
+    return createElement("p", { role: "alert", className: "ui-feedback ui-feedback--error" }, "The schedule request is invalid.");
   }
 
   if (state === "network-error") {
-    return createElement("div", { role: "alert" }, [
+    return createElement("div", { role: "alert", className: "ui-feedback ui-feedback--error space-y-3" }, [
       createElement("p", { key: "message" }, "Your schedule could not be loaded."),
-      createElement("button", { type: "button", onClick: onRetry, key: "retry" }, "Try again"),
+      createElement("button", { type: "button", onClick: onRetry, key: "retry", className: "ui-button" }, "Try again"),
     ]);
   }
 }
@@ -56,23 +56,23 @@ export function PersonalScheduleView({
   }
 
   if (schedules.length === 0) {
-    return createElement("p", null, "No activities are scheduled for this day.");
+    return createElement("p", { className: "ui-panel py-8 text-sm text-[var(--color-muted)]" }, "No activities are scheduled for this day.");
   }
 
   return createElement(
     "ol",
-    { className: "mt-4 space-y-3", "aria-label": "Your activities" },
+    { className: "mt-4 divide-y divide-[var(--color-border)] overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]", "aria-label": "Your activities" },
     schedules.map((schedule) =>
-      createElement("li", { key: schedule.id, className: "rounded-lg border border-slate-200 bg-white p-4" }, [
+      createElement("li", { key: schedule.id, className: "p-4 sm:p-5" }, [
         createElement("div", { key: "content", className: "flex flex-wrap items-start justify-between gap-3" }, [
-          createElement("div", { key: "details" }, [
-            createElement("h2", { key: "title", className: "font-semibold" }, schedule.title),
+          createElement("div", { key: "details", className: "min-w-0 flex-1 break-words" }, [
+            createElement("h2", { key: "title", className: "text-base font-semibold text-[var(--color-brand)]" }, schedule.title),
             schedule.description
-              ? createElement("p", { key: "description", className: "mt-1 text-sm text-slate-600" }, schedule.description)
+              ? createElement("p", { key: "description", className: "mt-2 whitespace-pre-wrap text-sm text-[var(--color-muted)]" }, schedule.description)
               : null,
             createElement(
               "p",
-              { key: "time", className: "mt-2 text-sm text-slate-700" },
+              { key: "time", className: "mt-3 text-xs tabular-nums text-[var(--color-muted)]" },
               `${formatKarachiDateTime(schedule.startAt)} – ${formatKarachiDateTime(schedule.endAt)}`,
             ),
           ]),
@@ -81,7 +81,7 @@ export function PersonalScheduleView({
             {
               type: "button",
               key: "edit",
-              className: "rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50",
+              className: "ui-button shrink-0",
               onClick: () => onEdit(schedule),
             },
             "Edit",
