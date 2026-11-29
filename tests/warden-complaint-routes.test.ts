@@ -4,8 +4,8 @@ import test from "node:test";
 import { NextResponse } from "next/server.js";
 
 import type { AuthenticatedIdentity } from "../src/business/modules/auth/jwt-service.ts";
-import type { WardenComplaintService } from "../src/business/modules/complaints/warden-complaint-service.ts";
-import { decodeComplaintCursor } from "../src/business/modules/complaints/complaint-contract.ts";
+import { WardenComplaintService } from "../src/business/modules/complaints/warden-complaint-service.ts";
+import { decodeComplaintCursor, encodeComplaintCursor } from "../src/business/modules/complaints/complaint-contract.ts";
 import { apiNotFound } from "../src/shared/api/response.ts";
 import * as collectionRoute from "../src/app/api/warden/complaints/route.ts";
 import * as detailRoute from "../src/app/api/warden/complaints/[id]/route.ts";
@@ -98,13 +98,43 @@ test("warden list validates filters, passes verified identity and encodes next c
   assert.deepEqual(receivedIdentity, wardenIdentity);
   assert.deepEqual(receivedQuery, {
     status: "In Progress",
-    urgencyFlag: false,
-    limit: 5,
+    urgencyFlag: "false",
+    limit: "5",
     cursor: undefined,
   });
   assert.equal(body.data.complaints[0].status, "Pending");
   assert.equal(typeof body.data.nextCursor, "string");
   assert.equal(decodeComplaintCursor(body.data.nextCursor), nextCursorId);
+});
+
+test("warden list passes filters and encoded cursors through the real service without double transformation", async () => {
+  for (const urgencyFlag of ["true", "false"]) {
+    let receivedQuery: unknown;
+    let receivedScope: unknown;
+    const scope = { houseIds: ["bf329b6f-95a7-462e-8f94-bde0f543651a"], intake: false };
+    const service = new WardenComplaintService({
+      listForWarden: async (query, actualScope) => {
+        receivedQuery = query;
+        receivedScope = actualScope;
+        return { complaints: [makeRecord()], nextCursor: nextCursorId };
+      },
+      findForWarden: async () => null,
+      transitionToInProgress: async () => null,
+      resolveComplaint: async () => null,
+      correctUrgency: async () => null,
+    }, () => new Date("2026-11-29T08:00:00Z"), async () => scope);
+    const response = await createWardenComplaintListHandler(service)(request(
+      `/api/warden/complaints?queue=house&status=Pending&urgencyFlag=${urgencyFlag}&limit=1&cursor=${encodeComplaintCursor(complaintId)}`,
+    ));
+    assert.equal(response.status, 200);
+    assert.deepEqual(receivedQuery, {
+      queue: "house", status: "Pending", urgencyFlag: urgencyFlag === "true", limit: 1, cursor: complaintId,
+    });
+    assert.equal(receivedScope, scope);
+    const body = await response.json();
+    assert.equal(body.data.complaints[0].id, complaintId);
+    assert.equal(decodeComplaintCursor(body.data.nextCursor), nextCursorId);
+  }
 });
 
 test("warden list rejects unauthenticated, wrong-role and invalid requests", async () => {

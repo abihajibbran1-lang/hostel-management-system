@@ -68,8 +68,8 @@ export function createLoginHandler(
 
       setAuthenticationCookie(response, token);
       return response;
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

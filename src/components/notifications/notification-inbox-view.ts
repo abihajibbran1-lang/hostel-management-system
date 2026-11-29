@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from "react";
+import { SessionExpiredMessage } from "../auth/session-expired-message.ts";
 
 export type InboxNotification = {
   id: string;
@@ -10,7 +11,7 @@ export type InboxNotification = {
   readAt: string | null;
 };
 
-export type NotificationInboxState = "loading" | "ready" | "validation-error" | "network-error";
+export type NotificationInboxState = "loading" | "ready" | "validation-error" | "authentication-error" | "network-error";
 
 type NotificationInboxViewProps = {
   notifications: InboxNotification[];
@@ -21,6 +22,7 @@ type NotificationInboxViewProps = {
 };
 
 function renderStatus(state: NotificationInboxState): ReactNode | undefined {
+  if (state === "authentication-error") return createElement(SessionExpiredMessage);
   if (state === "loading") {
     return createElement("p", { role: "status", className: "ui-feedback ui-feedback--info" }, "Loading notifications…");
   }

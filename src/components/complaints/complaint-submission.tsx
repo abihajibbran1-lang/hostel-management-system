@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, apiFailureState, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import {
@@ -35,7 +37,7 @@ const emptyForm: ComplaintForm = {
 const categories = ["Water", "Hygiene", "Pests", "Electricity", "Facilities"] as const;
 
 function getErrorState(body: ComplaintResponse): ComplaintTrackingState {
-  return body.error?.code === "VALIDATION_ERROR" ? "validation-error" : "network-error";
+  return apiFailureState(body.error?.code);
 }
 
 export function ComplaintSubmission() {
@@ -108,7 +110,7 @@ export function ComplaintSubmission() {
 
       if (!response.ok || !body.data?.complaint) {
         setFormError(
-          body.error?.code === "VALIDATION_ERROR"
+          body.error?.code === "AUTHENTICATION_FAILED" ? SESSION_EXPIRED_MESSAGE : body.error?.code === "VALIDATION_ERROR"
             ? "Check the complaint details and try again."
             : "Your complaint could not be submitted. Please try again.",
         );
@@ -142,7 +144,7 @@ export function ComplaintSubmission() {
       const response = await fetch(`/api/complaints/${complaint.id}/escalate`, { method: "POST" });
       if (!response.ok) {
         const body = await response.json() as { error?: { details?: { message: string }[] } };
-        setTrackingError(body.error?.details?.[0]?.message ?? "Could not escalate the complaint.");
+        setTrackingError(response.status === 401 ? SESSION_EXPIRED_MESSAGE : body.error?.details?.[0]?.message ?? "Could not escalate the complaint.");
         await loadComplaints();
         return;
       }

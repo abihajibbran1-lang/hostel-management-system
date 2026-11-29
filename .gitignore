@@ -40,7 +40,7 @@ pnpm-debug.log*
 .tmp/
 tmp/
 temp/
-
+/logs/
 # Operating-system metadata
 .DS_Store
 Thumbs.db

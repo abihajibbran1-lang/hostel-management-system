@@ -45,7 +45,7 @@ export async function claimRequest(request: Request, operation: Operation, id?: 
     }
     return privateResponse({ claim: await updateClaim(actor, parsedId.data, "HANDOVER") });
   } catch (error) {
-    if (!(error instanceof ClaimError)) return apiInternalError();
+    if (!(error instanceof ClaimError)) return apiInternalError(error);
     if (error.kind === "not-found") return apiNotFound();
     if (error.kind === "forbidden") return apiForbidden();
     return NextResponse.json({ error: { code: "CONFLICT", message: error.message } }, { status: 409 });

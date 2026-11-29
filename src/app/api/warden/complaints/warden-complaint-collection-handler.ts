@@ -37,7 +37,8 @@ export function createWardenComplaintListHandler(service?: WardenListPort) {
       return identity.response;
     }
 
-    const query = wardenComplaintQueueQuerySchema.safeParse(getListQuery(request));
+    const input = getListQuery(request);
+    const query = wardenComplaintQueueQuerySchema.safeParse(input);
     if (!query.success) {
       return apiValidationError(query.error);
     }
@@ -45,7 +46,9 @@ export function createWardenComplaintListHandler(service?: WardenListPort) {
     try {
       const page = await (service ?? new WardenComplaintService()).list(
         identity.identity,
-        query.data,
+        // The service validates raw query input too. Passing transformed values
+        // would decode cursors twice and reject already-parsed booleans.
+        input,
       );
 
       if (isApiResponse(page)) {
@@ -56,8 +59,8 @@ export function createWardenComplaintListHandler(service?: WardenListPort) {
         complaints: page.complaints.map(toComplaintResponse),
         nextCursor: page.nextCursor ? encodeComplaintCursor(page.nextCursor) : null,
       });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

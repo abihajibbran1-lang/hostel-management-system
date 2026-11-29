@@ -1,5 +1,7 @@
 # UI Redesign Audit and Implementation Plan
 
+> Historical Phase 00 record. Phases 00–10 were subsequently implemented and merged through PR #17 (`7868cd8`). Use [final verification](UI_REDESIGN_VERIFICATION.md) for later evidence. The user-approved historical design system has now been restored at [the canonical path](UI_DESIGN_SYSTEM.md); statements below about its absence describe the original audit checkpoint.
+
 **Phase:** 00 — audit only
 **Date:** 28 November 2026
 **Branch / baseline:** `ui-design` / `48c36a4`

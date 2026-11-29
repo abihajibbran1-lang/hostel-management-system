@@ -17,7 +17,7 @@ export async function managerComplaints(request: Request, id?: string) {
     const query = complaintCursorQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
     if (!query.success) return apiValidationError(query.error);
     return apiSuccess(await managerComplaintQueue(userId, query.data));
-  } catch {
-    return apiInternalError();
+  } catch (error) {
+    return apiInternalError(error);
   }
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
 import { useEffect, useState } from "react";
 import { formatKarachiDateTime } from "../../business/modules/schedules/personal-schedule-time.ts";
 
@@ -13,6 +15,7 @@ const input = "ui-input";
 async function read<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...options });
   const payload = await response.json() as { data: T; error?: { message?: string; details?: { message: string }[] } };
+  if (response.status === 401) throw new Error(SESSION_EXPIRED_MESSAGE);
   if (!response.ok) throw new Error(payload.error?.details?.[0]?.message ?? payload.error?.message ?? "Laundry request failed.");
   return payload.data;
 }

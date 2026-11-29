@@ -46,7 +46,7 @@ export async function mealArrangement(request: Request, operation: Operation) {
       }
     }
   } catch (error) {
-    if (!(error instanceof ArrangementError)) return apiInternalError();
+    if (!(error instanceof ArrangementError)) return apiInternalError(error);
     if (error.status === 403) return apiForbidden();
     if (error.status === 400) {
       return apiValidationError(new z.ZodError([{ code: "custom", path: [], message: error.message }]));

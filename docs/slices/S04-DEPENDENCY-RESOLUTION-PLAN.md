@@ -6,7 +6,9 @@ This plan identifies the decisions, cross-slice agreements, and evidence needed 
 
 This document is a coordination plan. It does not implement S04, change the PRD or architecture, approve any slice, or mark dependencies ready. User-approved choices below remain subject to formal confirmation by the affected slice owners and the team. Technical recommendations are not approvals by other owners.
 
-**Current S04 status:** Planned. Implementation is not approved.
+**Current S04 status:** Testing. Owner-authorized implementation is present; live verification and final acceptance remain pending.
+
+**29 November 2026 reconciliation:** The dependency discussions and approval statements below retain their original checkpoint context. Later owner approval and implementation are recorded in the [S04 specification](S04-shared-responsibility-coordination.md). Use the [slice register](../../SLICE_REGISTER.md) and [testing summary](../test.md) for current status; this historical plan does not supersede them.
 
 **Approval status:** The Owner reports Owner, formal team, and affected technical-owner approval of the consolidated S00–S04 decision package. This approval is recorded on the Owner's instruction; separate approver names, dates, and evidence references were not supplied. Technical verification is recorded only where repository evidence supports it. Approval does not establish dependency readiness or implementation authorization.
 

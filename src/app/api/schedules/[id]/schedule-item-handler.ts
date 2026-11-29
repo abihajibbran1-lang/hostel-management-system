@@ -45,8 +45,8 @@ export function createPersonalScheduleGetHandler(scheduleService?: PersonalSched
       return schedule
         ? apiSuccess({ schedule: toPersonalScheduleResponse(schedule) })
         : apiNotFound();
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }
@@ -86,7 +86,7 @@ export function createPersonalScheduleUpdateHandler(scheduleService?: PersonalSc
     } catch (error) {
       return isScheduleValidationError(error)
         ? apiValidationError(error)
-        : apiInternalError();
+        : apiInternalError(error);
     }
   };
 }

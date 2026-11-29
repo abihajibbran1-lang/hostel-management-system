@@ -49,8 +49,8 @@ export function createComplaintListHandler(complaintService?: ComplaintCollectio
         complaints: page.complaints.map(toStudentComplaintResponse),
         nextCursor: page.nextCursor ? encodeComplaintCursor(page.nextCursor) : null,
       });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }
@@ -85,8 +85,8 @@ export function createComplaintCreateHandler(complaintService?: ComplaintCollect
         },
         201,
       );
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

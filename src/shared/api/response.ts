@@ -68,7 +68,16 @@ export function apiNotFound() {
   return NextResponse.json(body, { status: 404 });
 }
 
-export function apiInternalError() {
+export function apiInternalError(error?: unknown) {
+  // Keep failure diagnostics useful without logging SQL arguments, tokens,
+  // connection strings or other sensitive error-message/stack contents.
+  const record = typeof error === "object" && error !== null
+    ? error as { code?: unknown; errorCode?: unknown } : {};
+  const candidate = record.code ?? record.errorCode;
+  const code = typeof candidate === "string" && /^(?:P\d{4}|E[A-Z_]+)$/.test(candidate)
+    ? candidate : undefined;
+  const type = error instanceof Error ? error.constructor.name : "UnknownError";
+  console.error("Unexpected API failure", { type, code });
   const body: ApiError = {
     error: {
       code: "INTERNAL_ERROR",

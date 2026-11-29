@@ -39,8 +39,8 @@ export function createComplaintGetHandler(complaintService?: ComplaintItemPort) 
       return complaint
         ? apiSuccess({ complaint: toStudentComplaintResponse(complaint) })
         : apiNotFound();
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

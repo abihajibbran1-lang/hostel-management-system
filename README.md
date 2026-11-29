@@ -103,6 +103,10 @@ npm run build
 
 The tracked suite covers validation, authentication, authorization and domain contracts/services/repositories/routes/views. Shared API responses follow `{ "data": ... }` for success and `{ "error": { "code", "message", "details?" } }` for failures. Run typecheck and build sequentially because build regenerates `.next/types`. See [testing evidence and limitations](docs/test.md) for database/browser coverage.
 
+For the running site's manual test order, use [Manual testing](docs/MANUAL_TESTING.md). Keep both the web app and worker running. The schedule input crash reported on 29 November is fixed; the existing Node/Next.js/dependency versions are retained for coursework testing. The development overlay's “outdated” version notice is separate from an application exception. Dependency audit findings remain recorded as deferred, not resolved.
+
+See the [runtime stabilization audit](docs/RUNTIME_STABILIZATION_AUDIT.md) for cross-slice API/PostgreSQL/browser coverage, confirmed fixes and remaining shared-provider acceptance work. Run production builds in a separate checkout or temporary snapshot while the development server is active; both commands otherwise write to `.next`.
+
 ## Environment and secrets
 
 `.env.example` contains placeholders only. Do not commit `.env`, real connection strings, JWTs, passwords, or tokens. `JWT_SECRET` is required and must contain at least 32 UTF-8 bytes. Private secret provisioning and rotation remain operational decisions.

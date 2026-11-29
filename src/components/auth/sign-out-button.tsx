@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch } from "../../shared/api/client-fetch.ts";
+
 import { useState } from "react";
 
 export function SignOutButton() {

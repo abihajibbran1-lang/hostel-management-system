@@ -6,7 +6,7 @@ Phases 00–10 have been implemented and reviewed within the presentation bounda
 
 ## Change boundary
 
-The approved historical `ff0f878:UI_DESIGN_SYSTEM.md` remains the visual source under the user's earlier instruction; the canonical file is still absent. The branch diff was checked against the phase allowlists and baseline `48c36a4`. No requirements, backend, database, storage, environment, dependencies, configuration or tests were edited for the redesign.
+The approved historical `ff0f878:UI_DESIGN_SYSTEM.md` supplied the visual rules. The canonical [design system](UI_DESIGN_SYSTEM.md) was restored on 29 November during the subsequent bug-fix/testing-preparation task, with the reference directory corrected. The redesign branch diff was checked against the phase allowlists and baseline `48c36a4`. No requirements, backend, database, storage, environment, dependencies, configuration or tests were edited for the presentation redesign. The later functional fix adds a regression test separately.
 
 Room changes retain all six commands (`createHouse`, `createRoom`, `assignWarden`, `placeStudent`, `removeWarden`, `verifyMembership`), original payload construction, required fields, role predicates, house/room choices, verification eligibility, busy state and request handling. The two room files normalize identically to HEAD after ignoring only CSS classes and style constants. Across the redesign branch, original request/hook expressions and existing form/action attributes were also compared against the baseline and retained.
 
@@ -70,6 +70,13 @@ Phase 04–05 checks exercised schedule edit/save with unchanged dates, inbox re
 
 ## Known issue and acceptance limits
 
-- **Existing functional issue:** typing into the personal schedule form can crash with `Cannot read properties of null (reading 'value')`. A standalone native keyboard check reproduced this in both the original Git component and the redesigned component. Its existing state-updater handler reads `event.currentTarget.value`; no functional fix was made during the UI-only phases. Schedule text entry therefore remains an acceptance blocker requiring a separately authorized fix.
+- **Schedule issue resolved in the subsequent functional follow-up:** the original and redesigned form both crashed when deferred state updaters read `event.currentTarget.value`. On 29 November, the user authorized the functional fix. All four handlers now capture their string values synchronously. The new regression test first reproduced the exact original exception and then passed with the fix. Full live Student acceptance remains separate from this regression result.
 - Human visual approval, complete live end-to-end acceptance, real session/route-guard integration, provider URL expiry, concurrent database transactions, deployed timings and other NFRs remain unverified here. Passing token contrast samples or keyboard samples is not a full accessibility certification.
-- Phase 09–10 application and documentation edits are left uncommitted for review. Nothing was pushed or merged as part of this final phase.
+- Phase 09–10 edits were committed as `1c7f014`, published in PR #17 and merged to main as `7868cd8` after the user's publication request. The subsequent schedule fix and documentation reconciliation are a separate follow-up.
+- The user deferred Node/Next.js/dependency upgrades for local coursework testing. The recorded production dependency audit (1 critical, 5 high and 1 moderate finding) remains unresolved; this decision does not claim that those findings were fixed.
+
+## Subsequent schedule fix verification — 29 November 2026
+
+All 188 tests passed after adding the deferred-event regression; lint and typecheck passed. Isolated Chrome checks verified native text entry, all four fields, create/edit payloads and Karachi/UTC conversion, reset/cancel, invalid intervals and desktop/mobile input. The application component's endpoint, request and date-conversion logic is unchanged. Screenshots and the fixture result are local artifacts under `%TEMP%\hms-schedule-fix`. Follow the [manual guide](MANUAL_TESTING.md) for live account/database/worker acceptance.
+
+The production build passed after a fresh generated cache. The earlier `/_not-found` build-entry error and successful clean snapshot/workspace rebuilds are recorded in [test evidence](test.md). No runtime, dependency or build-configuration upgrade was applied.

@@ -1,6 +1,6 @@
 # S03 — Personal Schedule Management
 
-**25 November checkpoint:** The Schedules service supplies activity reminders to the dedicated worker, which dispatches through S02 and persists attempts. The earlier checklist describes the pre-integration state. Live delivery, restart behavior, browser testing and NFR-02 measurement still need verification.
+**29 November checkpoint:** The Schedules service supplies activity reminders to the dedicated worker, which dispatches through S02 and persists attempts. The schedule form's deferred-event crash is fixed, with a regression test that fails on the original handlers and passes on the corrected handlers. Live delivery/restart, shared-environment browser acceptance and NFR-02 measurement still need verification. The earlier implementation checklist is a historical checkpoint.
 
 **Status:** Testing (local verification complete; integration and acceptance pending) | **Owner:** Ifadha | **Reviewer:** Reema (confirm with team) | **Priority:** P1 | **Estimate:** 1–2 focused development days (provisional)
 
@@ -16,8 +16,8 @@ Deliver a complete authenticated Student workflow to create, list, view, and upd
 ## 2. Prerequisites and dependencies
 - **S00:** Project scaffold, database configuration, lint/test tooling, shared API response conventions.
 - **S01:** Working sign-in, session validation, Student role guard, authenticated user identity.
-- **S02/S05:** Reminder delivery is outside S03. The exact schedule-service query/worker integration agreement remains pending; this does not block schedule CRUD but does block AC-S03-08 integration completion.
-- The schedule migration is created but has not been applied because no development PostgreSQL/Supabase database is configured.
+- **S02/S05:** Reminder dispatch remains owned by the shared notification/worker integration. The activity reminder service and worker integration are implemented; live timing/restart acceptance remains pending.
+- The schedule migration is present and was included in later local migration smoke checks recorded in `docs/test.md`. This does not verify the current shared database's schema or connectivity.
 
 ## 3. Scope
 **In scope:** Student schedule entry form; daily list; schedule detail/edit; ownership-safe CRUD subset (create, read, update); validation; persistence; `Asia/Karachi` time/date handling; error/loading/empty states; tests. Overlapping personal activities are allowed.
@@ -25,7 +25,7 @@ Deliver a complete authenticated Student workflow to create, list, view, and upd
 **Out of scope:** Roommate visibility; Warden access to private schedules; shared duties (S04); reminder delivery and worker behavior (S05); a separate notification store; schedule deletion (not required by FR-01); calendar sync; recurrence UI or execution. The nullable `recurrence_rule` database field is retained, but schedule APIs reject recurrence input and do not interpret it.
 
 ## 4. Data and API contract
-Use the approved `personal_schedules` table: `id`, `user_id`, `title`, optional `description`, `start_at`, `end_at`, optional `recurrence_rule`, `created_at`, `updated_at`. The migration has not been applied to a database.
+Use the approved `personal_schedules` table: `id`, `user_id`, `title`, optional `description`, `start_at`, `end_at`, optional `recurrence_rule`, `created_at`, `updated_at`. Migration evidence is recorded in the later testing summary; current shared-environment acceptance is separate.
 
 **Implemented endpoints:**
 - `GET /api/schedules?date=YYYY-MM-DD` — return current user's entries for selected day, ordered by start time.
@@ -88,11 +88,11 @@ Local verification: `npm.cmd test` passed (86/86); `npm.cmd run typecheck`, `npm
 
 **Pending manual end-to-end:** after PostgreSQL is configured, log in as Student A; create two activities; filter day; edit one; refresh; log in as Student B and verify isolation; attempt A's ID through B's session; capture failure response. Check browser timezone behavior and measure NFR-02 under documented database-backed conditions.
 
-**Evidence logged:** HTL decisions, approved fixes, read-only review outcome, and actual local command results are recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`. Pending evidence includes migration/database integration, browser screenshots/end-to-end results, measured update latency, S02/S05 interface agreement, and assigned reviewer/coordinator acceptance. No commit or PR is recorded.
+**Evidence logged:** HTL decisions, approved fixes and actual local results are recorded in `docs/WORKFLOW_EVIDENCE_LOG.md`. The 86-test result above is the original checkpoint. Later local migration and reminder integration evidence is summarized in `docs/test.md`; the 29 November form fix adds a deferred-event regression and isolated Chrome create/edit checks. Shared database/browser acceptance, measured update latency, live worker timing/restart and reviewer/coordinator acceptance remain pending. The original implementation is on main; the current functional follow-up is not yet committed.
 
 ## 9. Risks and decisions requiring confirmation
-- S02/S05 schedule-service/worker integration contract remains pending; do not invent it in S03.
+- S02/S05 schedule-service/worker integration is implemented; live timing and restart acceptance remain pending.
 - The `recurrence_rule` field is retained as nullable storage only; recurrence behavior remains deferred.
 - Database-backed migration, CRUD/privacy integration, browser end-to-end, NFR-02 measurement, and assigned reviewer/coordinator acceptance remain pending.
 
-**Definition of done:** not yet met. Local checks pass, but database/browser integration, AC-S03-08 agreement, AC-S03-09 measurement, and reviewer/coordinator acceptance remain pending. Deferred reminder delivery is not claimed as completed behavior.
+**Definition of done:** not yet met. Local checks and the form regression pass; shared database/browser acceptance, live AC-S03-08 delivery, AC-S03-09 measurement and reviewer/coordinator acceptance remain pending. Implemented reminder code does not by itself establish live delivery.

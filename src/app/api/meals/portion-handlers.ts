@@ -33,7 +33,7 @@ export async function portionRequest(request: Request, operation: Operation, id?
     const logs = await getPortionLogs(result.data);
     return apiSuccess({ logs, ...(operation === "kitchen-list" ? { items: await getPortionMenu(result.data) } : {}) });
   } catch (error) {
-    if (!(error instanceof PortionError)) return apiInternalError();
+    if (!(error instanceof PortionError)) return apiInternalError(error);
     if (error.status === 404) return apiNotFound();
     if (error.status === 409) {
       return NextResponse.json({ error: { code: "CONFLICT", message: error.message } }, { status: 409 });

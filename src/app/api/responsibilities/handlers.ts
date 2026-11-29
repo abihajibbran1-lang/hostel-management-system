@@ -15,7 +15,7 @@ function identity(request: Request): AuthenticatedIdentity | null {
 }
 
 function failure(error: unknown) {
-  if (!(error instanceof DutyError)) return apiInternalError();
+  if (!(error instanceof DutyError)) return apiInternalError(error);
   if (error.status === 403) return apiForbidden();
   if (error.status === 404) return apiNotFound();
   return apiValidationError(new z.ZodError([{ code: "custom", path: [], message: error.message }]));

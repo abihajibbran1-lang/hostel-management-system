@@ -28,7 +28,7 @@ export async function laundryRequest(request: Request, operation: Operation, id?
     const parsed = laundryId.safeParse(id);
     return parsed.success ? apiSuccess({ reservation: await cancelLaundry(userId, parsed.data) }) : apiValidationError(parsed.error);
   } catch (error) {
-    if (!(error instanceof LaundryError)) return apiInternalError();
+    if (!(error instanceof LaundryError)) return apiInternalError(error);
     if (error.status === 404) return apiNotFound();
     if (error.status === 409) return NextResponse.json({ error: { code: "CONFLICT", message: error.message } }, { status: 409 });
     return apiValidationError(new z.ZodError([{ code: "custom", path: [], message: error.message }]));

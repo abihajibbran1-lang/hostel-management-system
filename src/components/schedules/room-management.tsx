@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 
@@ -59,7 +61,7 @@ export function RoomManagement() {
       });
       if (!response.ok) {
         const result = await response.json() as { error?: { details?: { message: string }[] } };
-        setError(result.error?.details?.[0]?.message ?? "The room change could not be saved.");
+        setError(response.status === 401 ? SESSION_EXPIRED_MESSAGE : result.error?.details?.[0]?.message ?? "The room change could not be saved.");
         return;
       }
       form?.reset();
