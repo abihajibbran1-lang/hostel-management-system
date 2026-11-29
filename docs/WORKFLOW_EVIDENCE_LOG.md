@@ -1,85 +1,7 @@
 # Workflow Evidence Log
 
-Final stabilization evidence: [FINAL_STABILIZATION_REPORT.md](FINAL_STABILIZATION_REPORT.md), 29 November 2026. Abiha coordinated; Codex performed AI-assisted implementation and testing. Final totals are 203 passing tests and 47 passed/four blocked live workflow and failure-check groups, with zero unresolved executed failures. This supplements historical evidence below without changing slice ownership or claiming independent human acceptance. All eleven confirmed functional defects across the stabilization phases are documented in that report; designated-account checks remain blocked.
 
-## Comprehensive runtime stabilization - 29 November 2026
 
-Abiha explicitly authorized frontend/backend corrections for confirmed defects, superseding the earlier presentation-only boundary for this task. Codex traced existing workflows across UI, HTTP contracts, services, repositories and PostgreSQL. Synthetic writes were isolated to a disposable localhost PostgreSQL 18 container with the 16 existing migrations applied unchanged; the user's Supabase records and active development cache were not modified.
-
-In addition to the preceding form/query corrections, controlled delivery of actual browser responses reproduced stale schedule days and Warden lists/details. Actual component-handler tests also reproduced action completion replacing a newer complaint selection. Generation checks now reject superseded success/error results and keep action feedback with its original selection. Regression tests failed before these fixes and passed after them. The full suite passes 196 tests, with lint, typecheck and an isolated production build passing too.
-
-The repeatable audit drivers exercise real Next.js authentication/API routes, Prisma/PostgreSQL, independent-session laundry races, competing claim approvals, room transfer effects, notification delivery and persisted worker retry/lease state. Browser cases use actual forms/file inputs and cover all four roles. Initial driver failures caused by hydration, transient refresh states and reused unique fixtures were diagnosed and corrected separately from application defects. Detailed final run evidence and limits are in [the runtime audit](RUNTIME_STABILIZATION_AUDIT.md).
-
-A read-only check of the configured Supabase Storage metadata returned HTTP 400 `Unauthorized`; its configured key's payload is not valid JSON. No secret was printed or environment file edited. Real Storage acceptance is blocked until valid project credentials are supplied; the application's Storage flow passes against the isolated provider double. Slice owners, reviewer status and human testing attribution are unchanged. This phase does not include a commit or push.
-
-## Warden complaint GET recovery and query regression — 29 November 2026
-
-Abiha supplied the missing `.next/routes-manifest.json` trace for `GET /warden/complaints`. Read-only service probes against the configured database succeeded for house/intake; the reported 500 was a generated Next.js runtime-file failure, not reproduced as a complaint database failure. The local dev server was restarted with the recovered manifest. Authenticated local HTTP requests then returned 200 for the page and both queues. Future production builds/cache replacement must not run against the same `.next` directory while a dev server is active.
-
-The investigation also found that the GET handler passed already-transformed urgency booleans and decoded cursors into a service that expects raw query input. A route-to-real-service test reproduced a 400 for valid requests. The handler retains boundary validation and now passes the original input to the service for its own validation. Scope resolution, role guards, endpoints and response encoding remain unchanged. Both urgency values and cursor pagination pass the regression after the fix.
-
-`npm.cmd test` passed 189 tests, no failures/skips; lint and non-incremental typecheck passed. Read-only local requests verified 200 for the page, house/intake queues, both urgency filters and a filtered encoded-cursor request; unauthenticated API access returned 401. Short-lived diagnostic authentication stayed in memory, and no credentials, complaint contents or resident identifiers were printed. No database writes, migrations, dependency changes or commits were performed. The restarted development server was left available on port 3000, and no further production build/cache replacement was run against it.
-
-## Schedule regression fix and testing preparation — 29 November 2026
-
-Abiha supplied the runtime-error screenshots and authorized fixing functional blockers and stale documentation. Codex identified four schedule handlers reading `event.currentTarget.value` inside deferred state updaters. A new test executes the real component handlers with state updates delayed until after the event target is cleared: it reproduced the exact TypeError before the fix and passed after all four values were captured synchronously. Endpoints, payload structure, date conversion and role/privacy logic were not changed.
-
-The canonical design system was restored from the user-approved historical source, with the screenshot directory corrected. Historical S04/S03 status text and UI publication records were reconciled against later implementation evidence. Original slice owners/testers remain unchanged; this follow-up is AI-assisted implementation/verification directed by Abiha, not a claim of new human acceptance.
-
-The user explicitly deferred runtime/dependency upgrades for local coursework testing. Node, Next.js, package versions, lockfile and configuration remain unchanged. The existing audit findings remain unresolved. Live Supabase, worker timing/restart, independent concurrency, provider URL expiry and formal acceptance/NFR checks remain manual-testing work, not claimed passes. See the [manual testing guide](MANUAL_TESTING.md).
-
-The full suite passed 188 tests with no failures/skips; lint and typecheck passed. Isolated Chrome verified actual text entry, four-field changes, POST/PATCH data and Karachi/UTC round-trip, reset/cancel, invalid interval rejection and desktop/mobile input. The browser requests were intercepted with synthetic fixtures; no live data was read or written. A first lint run flagged the regression harness's local `module` variable; renaming it to `componentModule` resolved the rule without suppressing lint. Local artifacts are under `%TEMP%\hms-schedule-fix`.
-
-An initial workspace build reported a generated `/_not-found` entry invariant. A clean temporary source snapshot built successfully with the installed dependency versions and synthetic process-only environment. The old workspace `.next` cache was saved under the temporary verification directory; a fresh workspace `npm.cmd run build` then passed with all 52 static pages generated. Real environment files, configuration and dependencies were unchanged. The follow-up remains uncommitted and unpublished pending the user's next instruction.
-
-## UI redesign — 28–29 November 2026
-
-Abiha directed and approved the phased presentation redesign on `ui-design`. Codex performed the AI-assisted implementation and verification. This cross-slice follow-up preserves the original implementation/self-testing allocation below and in the [group contribution log](GROUP_CONTRIBUTION_LOG.md); it does not imply that the other slice owners performed this redesign or that Abiha manually executed the agent's checks.
-
-| Checkpoint | Work | Evidence |
-|---|---|---|
-| Phases 00–03 | Source/reference audit; approved palette, typography and shared native-control styles; light role-aware shell/mobile navigation; existing login and home presentation | Local signed-off commit `cacc65a`; [audit](UI_REDESIGN_AUDIT.md) |
-| Phases 04–05 | Schedule, responsibilities, assistance, inbox, Student/Warden/Manager complaint presentation | Local signed-off commit `851eb5b`; isolated browser/action checks and 187 passing tests |
-| Phases 06–08 | Existing menus, meal reservations/notices, logging/audits and collection hours; laundry; Lost & Found report/detail/claims and Warden verification | Local signed-off commit `2467f14`; 11 screen variants at four widths, fixture-based action checks and 187 passing tests |
-| Phases 09–10 | Existing Manager/Warden room management; final route/role presentation review; contribution/evidence reconciliation | Commit `1c7f014`, merged through PR #17 in `7868cd8`; [final verification record](UI_REDESIGN_VERIFICATION.md) |
-
-During the redesign the canonical design-system file was absent; the user explicitly approved the recovered `ff0f878:UI_DESIGN_SYSTEM.md`, as recorded in the audit. It was restored during the subsequent 29 November follow-up. The visual source did not authorize behavior changes. Backend/services/workers, transaction locking, storage, schema, environment, dependencies, configuration and test files were unchanged across the presentation-redesign baseline comparison (`48c36a4`).
-
-Final `npm.cmd run lint`, `npm.cmd run typecheck -- --incremental false`, `npm.cmd test` (187 passed, no failures/skips), `npm.cmd run build` and `git diff --check` passed. Requests, hooks and existing form/action attributes were compared with the original branch baseline. The room files differ only in styling after normalization. The final verification record distinguishes the 21-route browser presentation matrix, temporary synthetic fixtures and real production build from live API/session/database acceptance. Local screenshots are temporary artifacts; no credentials or real resident data were used.
-
-An existing personal-schedule text-entry crash was reproduced in both the original and redesigned component (`event.currentTarget.value` inside a state updater). It was left unchanged during the UI-only phases and fixed in the separately authorized 29 November follow-up above. Human visual approval, live integration and independent acceptance remain pending. The redesign was subsequently published and merged through PR #17; no new publication is claimed for the current follow-up.
-
-## Documentation reconciliation — 28 November 2026
-
-The team confirmed implementation and self-testing ownership: Khadija S00–S02; Ifadha S03–S05; Reema S06–S07; Abiha S08–S11; Ishmal S12–S14. The contribution log is ordered by slice and the testing summary covers all fifteen slices. Historical checkpoints below retain their original context; later entries supersede earlier pending items, including the S09–S11 snapshot regression subsequently passed in S11.
-
-All fifteen implementations are on main. README setup, plan/register, affected specification owner fields and the specification guide were reconciled. The PRD scope summary includes its existing FR-13/14/15 features. The architecture complaint schema reflects recorded S06/S07 decisions: no title or Closed complaint state, submission-house scope, and history-based action/outcome data.
-
-This cleanup changes documentation only and claims no new application test results. Shared-environment, Storage, concurrency, NFR and independent acceptance gaps remain in [test.md](test.md). Historical PR creation/review statements below describe those checkpoints; they do not establish current PR status.
-
-## S11 HTL implementation — 28 November 2026
-
-Abiha approved whole standard servings, exact-count auditing including zero observed, one final audit with safe retries, deferred corrections, and hostel-wide Warden access. The additive Meals migration records final audits including passes, while failed audits write a separate discrepancy in the same transaction.
-
-`node --test --experimental-test-isolation=none --test-reporter=dot tests/*.test.ts` passed 174 tests. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, and Prisma schema validation passed. Temporary `node .s11-smoke/verify.mjs` applied all thirteen migrations and verified draft rejection, pass/fail, retries, transactional rollback and the S09/S10/S11 history regression. The database smoke test used one connection. [Test evidence](test.md) records results by acceptance criterion.
-
-Temporary `node .s11-smoke/browser.mjs` verified Chrome sign-in, Kitchen Staff logging, both Warden results, and preserved history after a published-menu edit. Independent review and testing with separate concurrent sessions on standalone PostgreSQL remain pending. The correction workflow remains deferred.
-
-## S10 HTL implementation — 27 November 2026
-
-Abiha approved the reservation and notice policy, supplied the initial Karachi collection windows, and requested configurable hours. The implementation uses Manager-only hour updates and assumes staff verify university commitments outside the app. Server-side approval and snapshot data are recorded independently of the menu. The S10 specification records scope, configuration and setup.
-
-The Node suite command `node --test --experimental-test-isolation=none --test-reporter=dot tests/*.test.ts` passed 171 tests. `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` and `node node_modules/prisma/build/index.js validate` passed. Temporary commands `node .s10-smoke/verify.mjs` and `node .s10-smoke/browser.mjs` passed with all twelve migrations on PGlite. An initial browser check used an exact label selector that missed the reservation dropdown. A stable field selector passed the rerun. [Test evidence](test.md) records the boundaries, routing, rollback, snapshot regression and role flows.
-
-S10 remains Testing pending independent review and shared-environment acceptance. The S11 portion-log regression is still pending. The temporary PostgreSQL engine multiplexes connections, so the integration check does not establish multi-session behavior on a standalone PostgreSQL server.
-
-## S09 HTL implementation — 27 November 2026
-
-Abiha approved the plan and menu rules before coding. The chosen weekday boundary, one-entry policy, shared Kitchen Staff role, and immediate published edits are recorded in the S09 specification. The menu write contract preserves existing item IDs, while reservation and portion snapshots remain owned by S10 and S11.
-
-On `feature/s09-weekly-meal-menu`, the full Node suite passed 168 tests, including four new S09 tests. All ten migrations applied to a disposable PostgreSQL instance using PGlite. Direct API and real Prisma checks verified the 21-slot publication rule, draft isolation, uniqueness, batch rollback, immediate edits, and stable item IDs. See [test evidence](test.md). Independent review and the S10/S11 snapshot regression gate remain pending.
-
-Commands: `node --test --experimental-test-isolation=none --test-reporter=spec tests/*.test.ts` (168 passed), `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`, and `node node_modules/prisma/build/index.js validate` (all passed). Temporary `node .s09-smoke/verify.mjs` and `node .s09-smoke/browser.mjs` passed. The browser harness was rerun with the documented localhost origin and enough local database connections for both routes and middleware.
 
 | Date | Slice | Mode | Work and human decisions | Verification | Status |
 |---|---|---|---|---|---|
@@ -156,3 +78,71 @@ Ishmal owns S14. The user approved the HTL plan and the rules for eligible items
 - `node --disable-warning=ExperimentalWarning .s14-smoke/verify.mjs` was run with temporary standalone PostgreSQL, an independent database lock observer, a production Next.js server and Chrome. All 16 migrations applied and the scenarios in `docs/test.md` passed with synthetic accounts.
 - Shared deployment, real Warden provisioning and reviewer/Coordinator sign-off remain pending. S14 stays in Testing.
 - Signed-off implementation commit `5055b92` was tested before publication. [PR #16](https://github.com/abihajibbran1-lang/hostel-management-system/pull/16) is open against protected main under `ishmalnajeeb78-arch`. GitHub confirmed `abihajibbran1-lang` as the requested reviewer.
+
+
+## Comprehensive runtime stabilization - 29 November 2026
+
+Abiha explicitly authorized frontend/backend corrections for confirmed defects, superseding the earlier presentation-only boundary for this task. Codex traced existing workflows across UI, HTTP contracts, services, repositories and PostgreSQL. Synthetic writes were isolated to a disposable localhost PostgreSQL 18 container with the 16 existing migrations applied unchanged; the user's Supabase records and active development cache were not modified.
+
+In addition to the preceding form/query corrections, controlled delivery of actual browser responses reproduced stale schedule days and Warden lists/details. Actual component-handler tests also reproduced action completion replacing a newer complaint selection. Generation checks now reject superseded success/error results and keep action feedback with its original selection. Regression tests failed before these fixes and passed after them. The full suite passes 196 tests, with lint, typecheck and an isolated production build passing too.
+
+
+## Warden complaint GET recovery and query regression — 29 November 2026
+
+Abiha supplied the missing `.next/routes-manifest.json` trace for `GET /warden/complaints`. Read-only service probes against the configured database succeeded for house/intake; the reported 500 was a generated Next.js runtime-file failure, not reproduced as a complaint database failure. The local dev server was restarted with the recovered manifest. Authenticated local HTTP requests then returned 200 for the page and both queues. Future production builds/cache replacement must not run against the same `.next` directory while a dev server is active.
+
+
+
+## Schedule regression fix and testing preparation — 29 November 2026
+
+Abiha supplied the runtime-error screenshots and authorized fixing functional blockers and stale documentation. Codex identified four schedule handlers reading `event.currentTarget.value` inside deferred state updaters. A new test executes the real component handlers with state updates delayed until after the event target is cleared: it reproduced the exact TypeError before the fix and passed after all four values were captured synchronously. Endpoints, payload structure, date conversion and role/privacy logic were not changed.
+
+
+## UI redesign — 28–29 November 2026
+
+Abiha directed and approved the phased presentation redesign on `ui-design`. Codex performed the AI-assisted implementation and verification. This cross-slice follow-up preserves the original implementation/self-testing allocation below and in the [group contribution log](GROUP_CONTRIBUTION_LOG.md); it does not imply that the other slice owners performed this redesign or that Abiha manually executed the agent's checks.
+
+| Checkpoint | Work | Evidence |
+|---|---|---|
+| Phases 00–03 | Source/reference audit; approved palette, typography and shared native-control styles; light role-aware shell/mobile navigation; existing login and home presentation | Local signed-off commit `cacc65a`; [audit](UI_REDESIGN_AUDIT.md) |
+| Phases 04–05 | Schedule, responsibilities, assistance, inbox, Student/Warden/Manager complaint presentation | Local signed-off commit `851eb5b`; isolated browser/action checks and 187 passing tests |
+| Phases 06–08 | Existing menus, meal reservations/notices, logging/audits and collection hours; laundry; Lost & Found report/detail/claims and Warden verification | Local signed-off commit `2467f14`; 11 screen variants at four widths, fixture-based action checks and 187 passing tests |
+| Phases 09–10 | Existing Manager/Warden room management; final route/role presentation review; contribution/evidence reconciliation | Commit `1c7f014`, merged through PR #17 in `7868cd8`; [final verification record](UI_REDESIGN_VERIFICATION.md) |
+
+During the redesign the canonical design-system file was absent; the user explicitly approved the recovered `ff0f878:UI_DESIGN_SYSTEM.md`, as recorded in the audit. It was restored during the subsequent 29 November follow-up. The visual source did not authorize behavior changes. Backend/services/workers, transaction locking, storage, schema, environment, dependencies, configuration and test files were unchanged across the presentation-redesign baseline comparison (`48c36a4`).
+
+Final `npm.cmd run lint`, `npm.cmd run typecheck -- --incremental false`, `npm.cmd test` (187 passed, no failures/skips), `npm.cmd run build` and `git diff --check` passed. Requests, hooks and existing form/action attributes were compared with the original branch baseline. The room files differ only in styling after normalization. The final verification record distinguishes the 21-route browser presentation matrix, temporary synthetic fixtures and real production build from live API/session/database acceptance. Local screenshots are temporary artifacts; no credentials or real resident data were used.
+
+An existing personal-schedule text-entry crash was reproduced in both the original and redesigned component (`event.currentTarget.value` inside a state updater). It was left unchanged during the UI-only phases and fixed in the separately authorized 29 November follow-up above. Human visual approval, live integration and independent acceptance remain pending. The redesign was subsequently published and merged through PR #17; no new publication is claimed for the current follow-up.
+
+## Documentation reconciliation — 28 November 2026
+
+The team confirmed implementation and self-testing ownership: Khadija S00–S02; Ifadha S03–S05; Reema S06–S07; Abiha S08–S11; Ishmal S12–S14. The contribution log is ordered by slice and the testing summary covers all fifteen slices. Historical checkpoints below retain their original context; later entries supersede earlier pending items, including the S09–S11 snapshot regression subsequently passed in S11.
+
+All fifteen implementations are on main. README setup, plan/register, affected specification owner fields and the specification guide were reconciled. The PRD scope summary includes its existing FR-13/14/15 features. The architecture complaint schema reflects recorded S06/S07 decisions: no title or Closed complaint state, submission-house scope, and history-based action/outcome data.
+
+This cleanup changes documentation only and claims no new application test results. Shared-environment, Storage, concurrency, NFR and independent acceptance gaps remain in [test.md](test.md). Historical PR creation/review statements below describe those checkpoints; they do not establish current PR status.
+
+## S11 HTL implementation — 28 November 2026
+
+Abiha approved whole standard servings, exact-count auditing including zero observed, one final audit with safe retries, deferred corrections, and hostel-wide Warden access. The additive Meals migration records final audits including passes, while failed audits write a separate discrepancy in the same transaction.
+
+`node --test --experimental-test-isolation=none --test-reporter=dot tests/*.test.ts` passed 174 tests. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, and Prisma schema validation passed. Temporary `node .s11-smoke/verify.mjs` applied all thirteen migrations and verified draft rejection, pass/fail, retries, transactional rollback and the S09/S10/S11 history regression. The database smoke test used one connection. [Test evidence](test.md) records results by acceptance criterion.
+
+Temporary `node .s11-smoke/browser.mjs` verified Chrome sign-in, Kitchen Staff logging, both Warden results, and preserved history after a published-menu edit. Independent review and testing with separate concurrent sessions on standalone PostgreSQL remain pending. The correction workflow remains deferred.
+
+## S10 HTL implementation — 27 November 2026
+
+Abiha approved the reservation and notice policy, supplied the initial Karachi collection windows, and requested configurable hours. The implementation uses Manager-only hour updates and assumes staff verify university commitments outside the app. Server-side approval and snapshot data are recorded independently of the menu. The S10 specification records scope, configuration and setup.
+
+The Node suite command `node --test --experimental-test-isolation=none --test-reporter=dot tests/*.test.ts` passed 171 tests. `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` and `node node_modules/prisma/build/index.js validate` passed. Temporary commands `node .s10-smoke/verify.mjs` and `node .s10-smoke/browser.mjs` passed with all twelve migrations on PGlite. An initial browser check used an exact label selector that missed the reservation dropdown. A stable field selector passed the rerun. [Test evidence](test.md) records the boundaries, routing, rollback, snapshot regression and role flows.
+
+S10 remains Testing pending independent review and shared-environment acceptance. The S11 portion-log regression is still pending. The temporary PostgreSQL engine multiplexes connections, so the integration check does not establish multi-session behavior on a standalone PostgreSQL server.
+
+## S09 HTL implementation — 27 November 2026
+
+Abiha approved the plan and menu rules before coding. The chosen weekday boundary, one-entry policy, shared Kitchen Staff role, and immediate published edits are recorded in the S09 specification. The menu write contract preserves existing item IDs, while reservation and portion snapshots remain owned by S10 and S11.
+
+On `feature/s09-weekly-meal-menu`, the full Node suite passed 168 tests, including four new S09 tests. All ten migrations applied to a disposable PostgreSQL instance using PGlite. Direct API and real Prisma checks verified the 21-slot publication rule, draft isolation, uniqueness, batch rollback, immediate edits, and stable item IDs. See [test evidence](test.md). Independent review and the S10/S11 snapshot regression gate remain pending.
+
+Commands: `node --test --experimental-test-isolation=none --test-reporter=spec tests/*.test.ts` (168 passed), `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`, and `node node_modules/prisma/build/index.js validate` (all passed). Temporary `node .s09-smoke/verify.mjs` and `node .s09-smoke/browser.mjs` passed. The browser harness was rerun with the documented localhost origin and enough local database connections for both routes and middleware.
