@@ -87,6 +87,6 @@ export async function lostFoundRequest(
         error: { code: "STORAGE_UNAVAILABLE", message: "Photo storage is unavailable. Try again later or submit without photos." },
       }, { status: 503 });
     }
-    return apiInternalError();
+    return apiInternalError(error);
   }
 }

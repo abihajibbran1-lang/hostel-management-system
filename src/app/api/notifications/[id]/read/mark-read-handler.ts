@@ -45,8 +45,8 @@ export function createMarkNotificationReadHandler(notificationService?: MarkRead
       }
 
       return apiSuccess({ notification: toNotificationResponse(notification) });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

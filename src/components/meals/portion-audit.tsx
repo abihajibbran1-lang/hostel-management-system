@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MEAL_LABELS } from "../../business/modules/meals/menu-contract.ts";
 
@@ -22,6 +24,7 @@ function localTime(value: string) {
 async function send<T>(path: string, options?: RequestInit) {
   const response = await fetch(path, { cache: "no-store", ...options });
   const body = await response.json() as { data: T; error?: { message?: string; details?: { message: string }[] } };
+  if (response.status === 401) throw new Error(SESSION_EXPIRED_MESSAGE);
   if (!response.ok) throw new Error(body.error?.details?.[0]?.message ?? body.error?.message ?? "Request failed.");
   return body.data;
 }

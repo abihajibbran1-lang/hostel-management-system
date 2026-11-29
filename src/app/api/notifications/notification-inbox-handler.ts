@@ -47,8 +47,8 @@ export function createNotificationInboxHandler(notificationService?: Notificatio
         notifications: inbox.notifications.map(toNotificationResponse),
         nextCursor: inbox.nextCursor ? encodeNotificationCursor(inbox.nextCursor) : null,
       });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

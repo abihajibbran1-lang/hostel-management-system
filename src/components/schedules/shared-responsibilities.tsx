@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { karachiDateTimeToUtc, utcToKarachiDateTime } from "../../business/modules/schedules/personal-schedule-time.ts";
 
@@ -98,7 +100,7 @@ export function SharedResponsibilities({ assistanceOnly = false }: { assistanceO
       });
       if (!res.ok) {
         const body = await res.json() as { error?: { details?: { message: string }[] } };
-        setError(body.error?.details?.[0]?.message ?? "Could not save this change.");
+        setError(res.status === 401 ? SESSION_EXPIRED_MESSAGE : body.error?.details?.[0]?.message ?? "Could not save this change.");
         return;
       }
       setNotice("Saved.");

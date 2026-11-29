@@ -57,8 +57,8 @@ export function createCorrectUrgencyHandler(service?: WardenUrgencyPort) {
       }
 
       return apiSuccess({ complaint: toComplaintResponse(complaint) });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

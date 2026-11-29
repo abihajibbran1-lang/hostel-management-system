@@ -28,7 +28,7 @@ function roomError(error: unknown) {
     if (error.code === "P2002") return invalidRoomRequest("This record conflicts with an existing record.");
     if (error.code === "P2003" || error.code === "P2025") return apiNotFound();
   }
-  return apiInternalError();
+  return apiInternalError(error);
 }
 
 function invalidRoomRequest(message: string) {

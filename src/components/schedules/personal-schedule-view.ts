@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from "react";
+import { SessionExpiredMessage } from "../auth/session-expired-message.ts";
 
 import { formatKarachiDateTime } from "../../business/modules/schedules/personal-schedule-time.ts";
 
@@ -14,6 +15,7 @@ export type PersonalScheduleViewState =
   | "loading"
   | "ready"
   | "validation-error"
+  | "authentication-error"
   | "network-error";
 
 type PersonalScheduleViewProps = {
@@ -27,6 +29,7 @@ function renderStatus(
   state: PersonalScheduleViewState,
   onRetry: () => void,
 ): ReactNode | undefined {
+  if (state === "authentication-error") return createElement(SessionExpiredMessage);
   if (state === "loading") {
     return createElement("p", { role: "status", className: "ui-feedback ui-feedback--info" }, "Loading your schedule…");
   }

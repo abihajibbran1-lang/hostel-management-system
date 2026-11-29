@@ -37,8 +37,8 @@ export function createAuthMiddleware(dependencies?: AuthenticationDependencies) 
           headers: getAuthenticatedRequestHeaders(request, identity),
         },
       });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

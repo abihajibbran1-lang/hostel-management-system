@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
 import { useCallback, useEffect, useState } from "react";
 
 type Case = {
@@ -52,7 +54,7 @@ export function ManagerComplaintQueue() {
     try {
       const response = await fetch(`/api/manager/complaints/${id}`, { cache: "no-store" });
       if (!response.ok) {
-        setError("This complaint could not be opened.");
+        setError(response.status === 401 ? SESSION_EXPIRED_MESSAGE : "This complaint could not be opened.");
         return;
       }
       const { data } = await response.json() as { data: { complaint: Case } };

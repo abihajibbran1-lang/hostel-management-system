@@ -41,8 +41,8 @@ export function createPersonalScheduleListHandler(
       );
 
       return apiSuccess({ schedules: schedules.map(toPersonalScheduleResponse) });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }
@@ -73,8 +73,8 @@ export function createPersonalScheduleCreateHandler(
       );
 
       return apiSuccess({ schedule: toPersonalScheduleResponse(schedule) }, 201);
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

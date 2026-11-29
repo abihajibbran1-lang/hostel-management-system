@@ -1,8 +1,9 @@
 import { createElement, type ReactNode } from "react";
+import { SessionExpiredMessage } from "../auth/session-expired-message.ts";
 
 import type { ComplaintViewItem } from "./complaint-view.ts";
 
-export type WardenViewState = "idle" | "loading" | "ready" | "validation-error" | "network-error";
+export type WardenViewState = "idle" | "loading" | "ready" | "validation-error" | "authentication-error" | "network-error";
 
 export type WardenComplaintViewProps = {
   complaints: ComplaintViewItem[];
@@ -33,6 +34,7 @@ export type WardenComplaintViewProps = {
 const statuses = ["Pending", "In Progress", "Resolved", "Escalated"];
 
 function renderStatus(state: WardenViewState): ReactNode | undefined {
+  if (state === "authentication-error") return createElement(SessionExpiredMessage);
   if (state === "loading") {
     return createElement("p", { role: "status", className: "ui-feedback ui-feedback--info" }, "Loading complaints…");
   }
@@ -46,6 +48,7 @@ function renderStatus(state: WardenViewState): ReactNode | undefined {
 }
 
 function renderDetailState(state: WardenViewState): ReactNode | undefined {
+  if (state === "authentication-error") return createElement(SessionExpiredMessage);
   if (state === "loading") {
     return createElement("p", { role: "status", className: "ui-feedback ui-feedback--info" }, "Loading complaint detail…");
   }
@@ -205,7 +208,7 @@ export function WardenComplaintView({
           ])
         : null,
       canCorrectUrgency
-        ? createElement("div", { key: "urgency", className: "grid gap-3 border-t border-[var(--color-border)] pt-4" }, [
+        ? createElement("div", { key: "urgency-correction", className: "grid gap-3 border-t border-[var(--color-border)] pt-4" }, [
             createElement("label", { key: "label", htmlFor: "warden-urgency-target" }, "Corrected urgency"),
             createElement(
               "select",

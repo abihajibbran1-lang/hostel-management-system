@@ -96,7 +96,11 @@ function ReportPhoto({ itemId, id, index }: { itemId: string; id: string; index:
       </button>
       {url && (
         // eslint-disable-next-line @next/next/no-img-element -- Private signed URLs must load directly in the student's browser.
-        <img className="mt-3 aspect-[4/3] max-h-64 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-canvas)] object-contain" src={url} alt={`Report photo ${index}`} referrerPolicy="no-referrer" />
+        <img className="mt-3 aspect-[4/3] max-h-64 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-canvas)] object-contain" src={url} alt={`Report photo ${index}`} referrerPolicy="no-referrer"
+          onError={() => {
+            setUrl("");
+            setError("The photo could not be loaded. Select View photo to try again.");
+          }} />
       )}
       {error && <p className="ui-feedback ui-feedback--error" role="alert">{error}</p>}
     </div>

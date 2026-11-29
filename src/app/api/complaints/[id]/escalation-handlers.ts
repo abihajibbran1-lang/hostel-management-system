@@ -29,8 +29,8 @@ export async function studentEscalation(request: Request, context: ComplaintCont
     if (result === "ineligible") return invalid("This complaint is not currently eligible for escalation.");
     if (result === "unavailable") return invalid("Escalation is temporarily unavailable. Try again later.");
     return apiSuccess({ status: "Escalated" });
-  } catch {
-    return apiInternalError();
+  } catch (error) {
+    return apiInternalError(error);
   }
 }
 
@@ -47,7 +47,7 @@ export async function postFollowUp(request: Request, context: ComplaintContext) 
     if (created.result === "missing") return apiNotFound();
     if (created.result === "ineligible") return invalid("Follow-ups require a resolved original complaint.");
     return apiSuccess({ complaint: toStudentComplaintResponse(created.complaint), trackingReference: created.complaint.id }, 201);
-  } catch {
-    return apiInternalError();
+  } catch (error) {
+    return apiInternalError(error);
   }
 }

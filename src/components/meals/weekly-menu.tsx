@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { MEAL_LABELS, MEAL_TYPES, menuDateSchema, menuDateString, menuWeekDates, menuWeekStart, toMenuDate } from "../../business/modules/meals/menu-contract.ts";
 
@@ -20,7 +22,8 @@ const buttonStyle = "ui-button";
 async function fetchMenu<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...options });
   const body = await response.json() as { data: T; error?: { message?: string; details?: { message: string }[] } };
-  if (response.status === 401 || response.status === 403) throw new Error("Sign in with the account required for this page.");
+  if (response.status === 401) throw new Error(SESSION_EXPIRED_MESSAGE);
+  if (response.status === 403) throw new Error("Sign in with the account required for this page.");
   if (!response.ok) throw new Error(body.error?.details?.[0]?.message ?? body.error?.message ?? "Could not load or save this menu.");
   return body.data;
 }

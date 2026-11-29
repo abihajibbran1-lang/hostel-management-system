@@ -47,8 +47,8 @@ export function createStartComplaintHandler(service?: WardenStartPort) {
       }
 
       return apiSuccess({ complaint: toComplaintResponse(complaint) });
-    } catch {
-      return apiInternalError();
+    } catch (error) {
+      return apiInternalError(error);
     }
   };
 }

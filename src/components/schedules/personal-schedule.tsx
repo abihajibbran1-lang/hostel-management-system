@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { fetchWithTimeout as fetch, apiFailureState, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import {
   karachiDateTimeToUtc,
@@ -31,7 +33,7 @@ function getKarachiToday() {
 }
 
 function getErrorState(body: ScheduleResponse): PersonalScheduleViewState {
-  return body.error?.code === "VALIDATION_ERROR" ? "validation-error" : "network-error";
+  return apiFailureState(body.error?.code);
 }
 
 export function PersonalSchedule() {
@@ -42,13 +44,16 @@ export function PersonalSchedule() {
   const [form, setForm] = useState<ScheduleForm>(emptyForm);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const scheduleRequest = useRef(0);
 
   const loadSchedules = useCallback(async (date: string) => {
+    const request = ++scheduleRequest.current;
     setState("loading");
 
     try {
       const response = await fetch(`/api/schedules?date=${encodeURIComponent(date)}`);
       const body = (await response.json()) as ScheduleResponse;
+      if (request !== scheduleRequest.current) return;
 
       if (!response.ok || !body.data?.schedules) {
         setState(getErrorState(body));
@@ -58,12 +63,13 @@ export function PersonalSchedule() {
       setSchedules(body.data.schedules);
       setState("ready");
     } catch {
-      setState("network-error");
+      if (request === scheduleRequest.current) setState("network-error");
     }
   }, []);
 
   useEffect(() => {
     void loadSchedules(selectedDate);
+    return () => { scheduleRequest.current += 1; };
   }, [loadSchedules, selectedDate]);
 
   function beginEdit(schedule: PersonalScheduleViewItem) {
@@ -113,7 +119,7 @@ export function PersonalSchedule() {
 
       if (!response.ok || !body.data?.schedule) {
         setFormError(
-          body.error?.code === "VALIDATION_ERROR"
+          body.error?.code === "AUTHENTICATION_FAILED" ? SESSION_EXPIRED_MESSAGE : body.error?.code === "VALIDATION_ERROR"
             ? "Check the activity details and time range."
             : "Your activity could not be saved. Please try again.",
         );
@@ -169,7 +175,10 @@ export function PersonalSchedule() {
             id="schedule-title"
             className="ui-input"
             value={form.title}
-            onChange={(event) => setForm((current) => ({ ...current, title: event.currentTarget.value }))}
+            onChange={(event) => {
+              const title = event.currentTarget.value;
+              setForm((current) => ({ ...current, title }));
+            }}
             required
           />
         </label>
@@ -179,7 +188,10 @@ export function PersonalSchedule() {
             id="schedule-description"
             className="ui-textarea min-h-24"
             value={form.description}
-            onChange={(event) => setForm((current) => ({ ...current, description: event.currentTarget.value }))}
+            onChange={(event) => {
+              const description = event.currentTarget.value;
+              setForm((current) => ({ ...current, description }));
+            }}
           />
         </label>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-1">
@@ -190,7 +202,10 @@ export function PersonalSchedule() {
               className="ui-input"
               type="datetime-local"
               value={form.startAt}
-              onChange={(event) => setForm((current) => ({ ...current, startAt: event.currentTarget.value }))}
+              onChange={(event) => {
+                const startAt = event.currentTarget.value;
+                setForm((current) => ({ ...current, startAt }));
+              }}
               required
             />
           </label>
@@ -201,7 +216,10 @@ export function PersonalSchedule() {
               className="ui-input"
               type="datetime-local"
               value={form.endAt}
-              onChange={(event) => setForm((current) => ({ ...current, endAt: event.currentTarget.value }))}
+              onChange={(event) => {
+                const endAt = event.currentTarget.value;
+                setForm((current) => ({ ...current, endAt }));
+              }}
               required
             />
           </label>

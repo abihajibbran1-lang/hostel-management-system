@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from "react";
+import { SessionExpiredMessage } from "../auth/session-expired-message.ts";
 
 export type ComplaintViewItem = {
   id: string;
@@ -17,6 +18,7 @@ export type ComplaintTrackingState =
   | "loading"
   | "ready"
   | "validation-error"
+  | "authentication-error"
   | "network-error";
 
 type ComplaintTrackingViewProps = {
@@ -29,6 +31,7 @@ type ComplaintTrackingViewProps = {
 };
 
 function renderStatus(state: ComplaintTrackingState): ReactNode | undefined {
+  if (state === "authentication-error") return createElement(SessionExpiredMessage);
   if (state === "loading") {
     return createElement("p", { role: "status", className: "ui-feedback ui-feedback--info" }, "Loading complaints…");
   }

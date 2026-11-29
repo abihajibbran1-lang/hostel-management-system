@@ -10,8 +10,8 @@ async function collection(request: NextRequest, operation: "search" | "create") 
     const identity = await verifyActiveIdentity(request.cookies.get(AUTH_COOKIE_NAME)?.value);
     if (!identity) return apiAuthenticationFailed();
     return lostFoundRequest(request, operation, { identity });
-  } catch {
-    return apiInternalError();
+  } catch (error) {
+    return apiInternalError(error);
   }
 }
 

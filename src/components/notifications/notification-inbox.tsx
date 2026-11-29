@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout as fetch, apiFailureState } from "../../shared/api/client-fetch.ts";
+
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -17,7 +19,7 @@ type InboxResponse = {
 };
 
 function getErrorState(body: InboxResponse): NotificationInboxState {
-  return body.error?.code === "VALIDATION_ERROR" ? "validation-error" : "network-error";
+  return apiFailureState(body.error?.code);
 }
 
 export function NotificationInbox() {

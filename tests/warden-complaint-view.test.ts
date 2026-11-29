@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createElement } from "react";
+import { createElement, isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ComplaintViewItem } from "../src/components/complaints/complaint-view.ts";
@@ -57,6 +57,19 @@ function makeProps(overrides: Partial<WardenComplaintViewProps> = {}): WardenCom
 function render(overrides: Partial<WardenComplaintViewProps> = {}) {
   return renderToStaticMarkup(createElement(WardenComplaintView, makeProps(overrides)));
 }
+
+test("complaint details preserve unique sibling identities across status transitions", () => {
+  function check(node: unknown) {
+    if (Array.isArray(node)) {
+      const keys = node.filter(isValidElement).map(child => child.key).filter(key => key !== null);
+      assert.equal(new Set(keys).size, keys.length, "Duplicate sibling keys can omit or duplicate controls");
+      node.forEach(check);
+    } else if (isValidElement<{ children?: unknown }>(node)) check(node.props.children);
+  }
+  for (const status of ["Pending", "In Progress", "Resolved"] as const) {
+    check(WardenComplaintView(makeProps({ selected: makeComplaint({ status }), detailState: "ready" })));
+  }
+});
 
 test("renders queue loading, validation and network states", () => {
   assert.match(render({ state: "loading" }), /Loading complaints/);

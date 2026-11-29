@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { fetchWithTimeout as fetch, apiFailureState, SESSION_EXPIRED_MESSAGE } from "../../shared/api/client-fetch.ts";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ComplaintViewItem } from "./complaint-view.ts";
 import {
@@ -18,11 +20,13 @@ type ComplaintResponse = {
 };
 
 function getViewState(body: ComplaintResponse): WardenViewState {
-  return body.error?.code === "VALIDATION_ERROR" ? "validation-error" : "network-error";
+  return apiFailureState(body.error?.code);
 }
 
 function getActionError(body: ComplaintResponse, fallback: string) {
   switch (body.error?.code) {
+    case "AUTHENTICATION_FAILED":
+      return SESSION_EXPIRED_MESSAGE;
     case "VALIDATION_ERROR":
       return "Check the submitted details and try again.";
     case "FORBIDDEN":
@@ -48,9 +52,12 @@ export function WardenComplaintQueue({ queue = "house" }: { queue?: "house" | "i
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const listRequest = useRef(0);
+  const detailRequest = useRef(0);
 
   const loadComplaints = useCallback(
     async (cursor?: string) => {
+      const request = ++listRequest.current;
       setState("loading");
 
       try {
@@ -69,6 +76,7 @@ export function WardenComplaintQueue({ queue = "house" }: { queue?: "house" | "i
 
         const response = await fetch(`/api/warden/complaints${search ? `?${search}` : ""}`);
         const body = (await response.json()) as ComplaintResponse;
+        if (request !== listRequest.current) return;
 
         if (!response.ok || !body.data?.complaints) {
           setState(getViewState(body));
@@ -81,7 +89,7 @@ export function WardenComplaintQueue({ queue = "house" }: { queue?: "house" | "i
         setNextCursor(body.data.nextCursor ?? null);
         setState("ready");
       } catch {
-        setState("network-error");
+        if (request === listRequest.current) setState("network-error");
       }
     },
     [queue, statusFilter, urgencyFilter],
@@ -89,14 +97,17 @@ export function WardenComplaintQueue({ queue = "house" }: { queue?: "house" | "i
 
   useEffect(() => {
     void loadComplaints();
+    return () => { listRequest.current += 1; };
   }, [loadComplaints]);
 
   const loadDetail = useCallback(async (id: string) => {
+    const request = ++detailRequest.current;
     setDetailState("loading");
 
     try {
       const response = await fetch(`/api/warden/complaints/${encodeURIComponent(id)}`);
       const body = (await response.json()) as ComplaintResponse;
+      if (request !== detailRequest.current) return;
 
       if (!response.ok || !body.data?.complaint) {
         setDetailState(getViewState(body));
@@ -110,9 +121,11 @@ export function WardenComplaintQueue({ queue = "house" }: { queue?: "house" | "i
       setUrgencyTarget(!complaint.urgencyFlag);
       setDetailState("ready");
     } catch {
-      setDetailState("network-error");
+      if (request === detailRequest.current) setDetailState("network-error");
     }
   }, []);
+
+  useEffect(() => () => { detailRequest.current += 1; }, []);
 
   function selectComplaint(id: string) {
     setSelected(null);
@@ -143,6 +156,7 @@ export function WardenComplaintQueue({ queue = "house" }: { queue?: "house" | "i
     fallbackError: string,
     successMessage: string,
   ) {
+    const selection = detailRequest.current;
     setBusy(true);
     setActionMessage(null);
     setActionError(null);
@@ -156,13 +170,14 @@ export function WardenComplaintQueue({ queue = "house" }: { queue?: "house" | "i
       const parsed = (await response.json()) as ComplaintResponse;
 
       if (!response.ok || !parsed.data?.complaint) {
-        setActionError(getActionError(parsed, fallbackError));
+        if (selection === detailRequest.current) setActionError(getActionError(parsed, fallbackError));
         return;
       }
 
-      applyUpdatedComplaint(parsed.data.complaint, successMessage);
+      if (selection === detailRequest.current) applyUpdatedComplaint(parsed.data.complaint, successMessage);
+      else void loadComplaints();
     } catch {
-      setActionError(fallbackError);
+      if (selection === detailRequest.current) setActionError(fallbackError);
     } finally {
       setBusy(false);
     }

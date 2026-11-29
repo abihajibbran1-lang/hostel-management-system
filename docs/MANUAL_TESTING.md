@@ -1,0 +1,26 @@
+# Manual testing on the running site
+
+Use synthetic accounts/data. Keep the web app and the separate `npm run worker` process running. Open separate browser profiles/private sessions for two Students, a Warden, Kitchen Staff and a Manager. Use provisioned account UUIDs where a form asks for an account ID.
+
+Stop the dev server before running a production build or clearing/replacing `.next`, then restart it afterwards. Both modes share generated files; an old server process can fail with missing manifest errors after those files change. Keep build-only verification in a separate temporary copy when the dev site must stay available.
+
+## Test order
+
+1. **Manager — Room Management:** add a house and room with enough capacity, assign its primary Warden, and place both Students in that room. **Warden:** verify the assignments. Confirm another house's Warden cannot manage these records. A room membership must be verified before Student responsibility coordination relies on it.
+2. **Student — My Schedule:** type an activity and description, choose Karachi start/end times and add it. Edit every field, save, reload and confirm the values. Check the selected day's entries and an activity crossing midnight. Try an end before the start and confirm validation. The second Student must not see the first Student's schedule.
+3. **Shared Responsibilities:** a Student proposes a duty; the Warden distributes it to the verified residents. Each Student accepts their own assignment and marks their own part complete. Try a separate agreed duty's assistance request and inspect the Warden's read-only assistance queue and notifications. Students must not act on another person's assignment.
+4. **Complaints:** submit as a Student, then use the Warden's house queue to open it, correct urgency with a reason, start it and resolve it with an outcome. Confirm the Student sees the outcome. Create a disagreement follow-up with a reason, escalate that new record, and check the designated Manager's read-only queue. The original resolved complaint must remain unchanged. Test unassigned intake separately with its configured Warden.
+5. **Meals:** Kitchen Staff create a week, fill all 21 entries and publish it. Select a future meal date whose reservation cutoff has not passed: reservations close at 21:00 Karachi time the previous day, so choose a later date if needed. Warden approves the Student's commitment for that exact date/meal; Student reserves it and sends a collection notice at least one hour before collection opens. Inspect Kitchen Staff tickets/notices and Warden audit copies. Kitchen Staff log an allocation; Warden record a matching audit and a separate mismatching audit. Edit the menu afterwards and confirm old tickets, allocations and audit results retain their original values. Manager can test collection-hour changes separately.
+6. **Laundry:** with an active machine available, reserve a future slot and check it becomes booked in another Student session. Try competing bookings and confirm only one succeeds. Cancel your own future booking and confirm availability returns. Another Student must not cancel it; past bookings should not offer cancellation.
+7. **Lost & Found:** Student A reports a Found item, optionally with valid photos. Student B searches, opens the detail, loads a photo and submits ownership evidence. The configured Lost & Found Warden approves the claim and records handover. Verify Claimed then Returned status, own-claim history and private evidence visibility. Use a separate item to test rejection or competing claims. Confirm direct access to private Storage objects is denied and an actual signed link expires after its configured lifetime.
+8. **Notifications/logout:** inspect the relevant account's notifications, mark an unread message read and reload. Check load-more when enough records exist. Sign out and confirm protected API requests fail without a valid session.
+
+## Longer checks and recording results
+
+Activity reminders are delivered at a five-minute worker poll in the 30 minutes before the activity starts. Responsibility reminders use 24-hour/1-hour thresholds; automatic non-completion confirmation requires a delivered reminder and an accepted incomplete part at deadline plus one hour. Complaint manual eligibility uses 18 hours of Warden inactivity; automatic escalation uses 24 hours from submission. Check that the worker is running and the designated staff accounts are active. Do not treat these as immediate actions.
+
+Record role, steps, expected/actual result and any error screenshot. Mark long timing, restart/retry, concurrent-session, Storage expiry and NFR checks pending until actually performed. Local unit/fixture tests do not establish these results. The PRD targets and acceptance requirements remain unchanged; this guide does not mark any slice Complete.
+
+## Version decision for this test cycle
+
+The existing Node 22.18+ requirement and installed Next.js/dependency versions are retained, at the user's request, for this local coursework scenario. No upgrade or package installation is needed to fix the schedule event-handler crash. The production dependency audit's 1 critical, 5 high and 1 moderate findings remain unresolved/deferred.
